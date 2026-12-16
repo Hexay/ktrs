@@ -47,7 +47,8 @@ fn format_which_does_not_converge_warns_and_reports_the_lint_after_the_last_run(
     let project = not_converging();
     let run = project.run(&["-F", "--relative", "--log-level=warn"]);
     assert_eq!(run.exit_code, 1, "{run:#?}");
-    let (warning, report) = run.out.split_once('\n').unwrap();
+    let out = run.out.replace("\r\n", "\n");
+    let (warning, report) = out.split_once('\n').unwrap();
     assert_line!(
         warning,
         &format!(
@@ -77,7 +78,7 @@ fn format_without_rerun_lints_after_its_single_run() {
     assert_eq!(lines[1], WILDCARD.trim_end());
     assert_eq!(lines[2], "NotConverging.kt:7:8: Expected newline after last annotation (can be auto-corrected) (standard:annotation)");
     assert!(lines[3].ends_with("ERROR io.github.ktlint.core.cli.internal.KtlintCommandLine -- Format was not able to autocorrect all errors that theoretically can be autocorrected."));
-    assert!(run.out.contains("  | Total                        |       5       |           1          |            1            |   7   |\n"));
+    assert!(lines.contains(&"  | Total                        |       5       |           1          |            1            |   7   |"));
 }
 
 #[test]

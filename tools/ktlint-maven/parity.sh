@@ -2,8 +2,8 @@
 # io.github.hexay:ktrs-ktlint-maven-plugin vs com.github.gantsign.maven:ktlint-maven-plugin 3.7.1 (ktlint 1.8.0) on the
 # same projects: exit codes, console, report files and formatted sources (research/31-ktlint-maven-dropin.md).
 #   tools/ktlint-maven/parity.sh [scenario ...]   (default: all; needs `cargo build --bins`, network, a JDK 17+)
-# Scenarios: clean violations format reporters options stdout unknown-reporter compose handoff parse-error report
-# multimodule. Output: target/ktlint-maven/<scenario>/{upstream,ktrs}/ and <scenario>.diff. Our plugin is published to
+# Scenarios: clean violations format reporters options stdout unknown-reporter handoff parse-error report
+# multimodule (no native compose-rules one: upstream's ktlint 1.8.0 can't load 0.7.0, research/27). Output: target/ktlint-maven/<scenario>/{upstream,ktrs}/ and <scenario>.diff. Our plugin is published to
 # target/ktlint-maven/repo as $VERSION first (NO_PUBLISH=1 skips that); MVN=<mvn> skips the pinned Maven download;
 # M2 = the local Maven repository (default target/ktlint-maven/m2).
 # Accepted differences: KNOWN (default tools/parity/known-diffs/ktlint-maven.tsv). Exit 1 when a scenario differs beyond them.
@@ -104,7 +104,7 @@ scenario() {
 
 py_() { if command -v py > /dev/null; then py -3 "$@"; else python3 "$@"; fi; }
 
-for s in ${*:-clean violations format reporters options stdout unknown-reporter compose handoff parse-error report multimodule}; do
+for s in ${*:-clean violations format reporters options stdout unknown-reporter handoff parse-error report multimodule}; do
   case $s in
     clean) scenario clean default clean "ktlint:check" "ktlint:format" ;;
     violations) scenario violations default sample "ktlint:check" "-Dktlint.verbose=true ktlint:check" \
@@ -115,7 +115,6 @@ for s in ${*:-clean violations format reporters options stdout unknown-reporter 
     options) scenario options options sample "ktlint:check" ;;
     stdout) scenario stdout stdout sample "ktlint:check" ;;
     unknown-reporter) scenario unknown-reporter unknown-reporter sample "ktlint:check" ;;
-    compose) scenario compose compose compose "ktlint:check" ;;
     handoff) scenario handoff handoff compose "ktlint:check" "ktlint:format" ;;
     parse-error) scenario parse-error default parse-error "ktlint:check" "ktlint:format" ;;
     report) scenario report default sample "ktlint:ktlint" ;;

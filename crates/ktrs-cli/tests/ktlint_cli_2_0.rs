@@ -69,7 +69,7 @@ fn format_counts_the_autocorrected_errors_in_the_summary_table() {
     let run = project.run(&["-F", "--relative", "src/A.kt"]);
     assert_eq!(run.exit_code, 0, "{run:#?}");
     assert_eq!(
-        run.out,
+        run.out.replace("\r\n", "\n"),
         "\n\
          Summary of violations (descending on total) by by rule:\n\
          \x20 |-----------------------------|---------------|----------------------|-------------------------|-------|\n\
