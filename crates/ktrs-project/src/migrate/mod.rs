@@ -25,7 +25,7 @@ use coords::{DOCS_GRADLE, DOCS_MAVEN, README_DROP_IN};
 use edits::Edits;
 
 /// The ktlint versions the drop-ins run.
-const VERSIONS_2_0_AND_1_8: [&str; 2] = ["1.8.0", "2.0.0-ALPHA-4"];
+const VERSIONS_2_0_AND_1_8: [&str; 2] = ["1.8.0", "2.0.0"];
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Migration {

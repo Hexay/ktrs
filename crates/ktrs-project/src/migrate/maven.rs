@@ -101,7 +101,7 @@ fn spotless(doc: &mut Doc, plugin: &El, src: &str, props: &HashMap<String, Strin
                 };
                 if !ok {
                     notes.maven(format!(
-                        "Spotless <{}> version {raw}: ktrs matches ktfmt 0.65 and ktlint 1.8.0 / 2.0.0-ALPHA-4; change or drop <version>, then rerun",
+                        "Spotless <{}> version {raw}: ktrs matches ktfmt 0.65.1 and ktlint 1.8.0 / 2.0.0; change or drop <version>, then rerun",
                         step.name
                     ));
                     continue;

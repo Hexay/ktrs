@@ -11,7 +11,7 @@ use crate::arena::{Ast, NodeId};
 
 /// psiUtil `String?.isIdentifier()`. Beyond U+00FF, `Character.isLetter`/`isDigit` are approximated by
 /// `char::is_alphabetic`/`is_numeric`, which agree on every code point the lexer accepts in an identifier.
-// Gotcha: below U+0100, 2.2.21 takes only ASCII letters and digits, 2.4.10 also the Latin-1 letters (é, ß, ...).
+// Gotcha: below U+0100, 2.2.21 takes only ASCII letters and digits, 2.5.0 also the Latin-1 letters (é, ß, ...).
 pub fn is_identifier(name: &str, kotlin: EmbeddedKotlin) -> bool {
     if name.is_empty() {
         return false;

@@ -8,7 +8,7 @@
 # INPUTS: a flat dir of .kt/.kts files. OUT/report.md is the summary, OUT/mismatches.tsv one row per
 # (tool, style, pass, kind, file), OUT/repro/<file> the inputs involved. Linux.
 # Env: KTRS_BIN = dir with the ktfmt and ktlint binaries (default target/release); KTFMT_JAR (default
-# tools/ktfmt-oracle/lib/ktfmt-0.65-with-dependencies.jar); KTLINT2 = the ktlint-2.0.0-ALPHA-4 release asset
+# tools/ktfmt-oracle/lib/ktfmt-0.65.1-with-dependencies.jar); KTLINT2 = the ktlint-2.0.0 release asset
 # (needed for ktlint); KTLINT1 = the ktlint-1.8.0 jar command (default `java -jar
 # tools/ktlint-oracle/lib/ktlint-cli-1.8.0-all.jar` if present) for the extra `--ktlint-version=1.8` pass;
 # TMO as in tools/parity/*-compare.sh; EC_EXTRA as in tools/parity/ktlint-compare.sh.
@@ -18,7 +18,7 @@ repo="$(cd "$(dirname "$0")/../.." && pwd)"
 inputs=$(cd "$1" && pwd) out=$2 tools=${3:-all}
 mkdir -p "$out"; out=$(cd "$out" && pwd)
 bin=${KTRS_BIN:-$repo/target/release}
-jar=${KTFMT_JAR:-$repo/tools/ktfmt-oracle/lib/ktfmt-0.65-with-dependencies.jar}
+jar=${KTFMT_JAR:-$repo/tools/ktfmt-oracle/lib/ktfmt-0.65.1-with-dependencies.jar}
 rm -rf "$out/tree" "$out/repro" "$out/mismatches.tsv" "$out/ktfmt" "$out/ktlint" "$out/ktlint-1.8"; mkdir -p "$out/tree" "$out/repro"
 find "$inputs" -maxdepth 1 -type f \( -name '*.kt' -o -name '*.kts' \) -exec cp -t "$out/tree" {} +
 touch "$out/mismatches.tsv"
@@ -79,7 +79,7 @@ if [[ $tools == all || $tools == ktfmt ]]; then
 fi
 if [[ $tools == all || $tools == ktlint ]]; then
   styles=(ktlint_official intellij_idea android_studio)
-  PREPARE=: run_tool ktlint-compare.sh ktlint "$bin/ktlint" "${KTLINT2:?set KTLINT2 to the ktlint-2.0.0-ALPHA-4 release asset}" \
+  PREPARE=: run_tool ktlint-compare.sh ktlint "$bin/ktlint" "${KTLINT2:?set KTLINT2 to the ktlint-2.0.0 release asset}" \
     "$out/tree" "${styles[@]}"
   for s in "${styles[@]}"; do collect_ktlint ktlint "$s" 1 "$out/ktlint/pass1/$s"; collect_ktlint ktlint "$s" 2 "$out/ktlint/pass2-$s/$s"; done
 

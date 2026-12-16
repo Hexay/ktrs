@@ -20,8 +20,8 @@ public final class KtlintOptions implements Serializable {
     private static final long serialVersionUID = 1L;
 
     public static final String DEFAULT_VERSION = "1.8.0";
-    /** ktlint 2.0's pre-release, which ktrs's 2.0 mode matches. */
-    public static final String VERSION_2_0 = "2.0.0-ALPHA-4";
+    /** The ktlint release ktrs's 2.0 mode matches. */
+    public static final String VERSION_2_0 = "2.0.0";
 
     private final String version;
     private final SortedMap<String, String> editorConfigOverride;

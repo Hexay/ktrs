@@ -41,11 +41,12 @@ pub struct KtlintRule {
     editor_config_properties: Vec<ComposeProperty>,
     visitor: Box<dyn ComposeKtVisitor>,
     config: Option<KtlintComposeKtConfig>,
+    ktlint_version: KtlintVersion,
 }
 
 impl KtlintRule {
     pub fn new(id: &'static str, editor_config_properties: Vec<ComposeProperty>, visitor: Box<dyn ComposeKtVisitor>) -> KtlintRule {
-        KtlintRule { id, editor_config_properties, visitor, config: None }
+        KtlintRule { id, editor_config_properties, visitor, config: None, ktlint_version: KtlintVersion::V2_0 }
     }
 
     /// `RuleProvider { XCheck() }`.
@@ -72,9 +73,10 @@ impl RuleV2 for KtlintRule {
     }
 
     fn before_first_node(&mut self, editor_config: &EditorConfig) {
-        let embedded_kotlin = match KtlintVersion::of(editor_config) {
+        self.ktlint_version = KtlintVersion::of(editor_config);
+        let embedded_kotlin = match self.ktlint_version {
             KtlintVersion::V1_8 => EmbeddedKotlin::V2_2_21,
-            KtlintVersion::V2_0 => EmbeddedKotlin::V2_4_10,
+            KtlintVersion::V2_0 => EmbeddedKotlin::V2_5_0,
         };
         self.config =
             Some(KtlintComposeKtConfig::new(editor_config.clone(), self.editor_config_properties.clone(), embedded_kotlin));
@@ -82,6 +84,10 @@ impl RuleV2 for KtlintRule {
 
     fn before_visit_child_nodes(&mut self, ast: &mut Ast, node: NodeId, emit: &mut Emit<'_>) {
         let config = self.config.as_ref().expect("UninitializedPropertyAccessException: lateinit property properties");
+        // ktlint 2.0.0 never reaches a 1.x rule's visit hooks: its ASTNode moved from `org.jetbrains.kotlin.com.intellij` to `com.intellij`.
+        if !self.ktlint_version.is_1_8() {
+            return;
+        }
         let mut emitter = KtlintEmitter { emit };
         if let Some(file) = KtFile::cast(ast, node) {
             self.visitor.visit_file(ast, file, &mut emitter, config);

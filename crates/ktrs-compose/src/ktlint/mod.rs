@@ -10,6 +10,7 @@ pub mod composable_annotation_naming_check;
 pub mod composable_nesting_depth_check;
 pub mod composition_local_allowlist_check;
 pub mod composition_local_naming_check;
+pub mod computed_state_never_equal_policy_check;
 pub mod content_emitter_returning_values_check;
 pub mod content_slot_reused_check;
 pub mod content_trailing_lambda_check;

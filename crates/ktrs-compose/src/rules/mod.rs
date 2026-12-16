@@ -5,6 +5,7 @@ pub mod composable_annotation_naming;
 pub mod composable_nesting_depth;
 pub mod composition_local_allowlist;
 pub mod composition_local_naming;
+pub mod computed_state_never_equal_policy;
 pub mod content_emitter_returning_values;
 pub mod content_slot_reused;
 pub mod content_trailing_lambda;

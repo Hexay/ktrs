@@ -1,0 +1,5 @@
+ktlint=1.8
+rules=compose:lambda-param-event-trailing
+ec.ktlint_experimental=enabled
+ec.ktlint_compose=enabled
+test=LambdaParameterEventTrailingCheckTest.error out when detecting a lambda being as trailing

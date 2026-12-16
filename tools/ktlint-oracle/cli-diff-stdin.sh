@@ -20,6 +20,11 @@ scenario stdin_unicode src/sub/B.kt "" --stdin -F
 scenario stdin_percent pct.kt "printf 'val a = \"%%d\"\\n' > pct.kt" --stdin -F
 scenario stdin_percent_literal pct.kt "printf 'val a = \"100%%%%\"\\n' > pct.kt" --stdin -F
 scenario stdin_obsolete_property stdin.kt "printf 'disabled_rules = no-semi\\nktlint_disabled_rules = x\\n' >> .editorconfig" --stdin
+# The parser's AssertionError (research/24, finding 4): 2.0.0 catches it around stdin (exit 4), 1.8 crashes.
+scenario stdin_missed_tokens fz.kt "printf '{fun<)]<T:@( {})' > fz.kt" --stdin
+# Ends in a newline: the code comes back on stdout as is, and the log line after it must start a line to be normalised.
+scenario stdin_missed_tokens_format fz.kt "printf '{fun<)]<T:@( {})\n' > fz.kt" --stdin -F
+scenario file_missed_tokens "" "printf '{fun<)]<T:@( {})' > fz.kt" --relative fz.kt
 scenario stdin_and_patterns "" "" --stdin --patterns-from-stdin
 scenario stdin_ignored_args stdin.kt "" --stdin src/A.kt
 scenario stdin_dash stdin.kt "" --stdin -

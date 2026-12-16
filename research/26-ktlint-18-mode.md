@@ -211,3 +211,15 @@ without error, as in 1.8.
 - New tests (`tests/ktlint_1_8_format.rs`): the sorter reproduces the jar's debug-logged order for ktlint_official;
   the filter's failure message; when-entry-bracing in both modes against each jar's `-F` output
   (`tests/data/ktlint_1_8_format/`).
+
+## CLI at 2.0.0 final
+
+The 2.0 side of the CLI is now `2.0.0` (was ALPHA-4). What 1.8 mode keeps, each behind `KtlintVersion::is_1_8` in
+`crates/ktrs-cli/src/ktlint/`: plain lint detail without the autocorrect hint and the per-rule count summary
+(`reporter/plain.rs`), `}</style>` (`reporter/html.rs`), exit 1 and delete-then-log for an unparsable baseline, a
+DOCTYPE accepted (`baseline/`), the load order patterns, rule sets, baseline, reporter (`command_line.rs`), in-place
+write instead of `<file>.tmp` + rename, a crash on the parser's `AssertionError` from stdin (`process.rs`),
+existing files listed before the glob walk (`file_utils.rs`), lower-case `--code-style` choices and no
+`--no-rerun-format-after-autocorrect` (`args.rs`, `subcommand_args.rs`), no `ktlint_indent_explicit_constructor` in
+`generateEditorConfig` (`ktrs-lint/src/engine/editor_config_generator.rs`). `cli-diff.sh` with
+`RULESET_JAR=<compose-rules jar>`: identical in both modes.

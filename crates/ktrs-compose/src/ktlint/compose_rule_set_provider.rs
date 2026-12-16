@@ -10,11 +10,12 @@ pub fn compose_rule_providers() -> Vec<RuleV2Provider> {
     CHECKS.iter().flatten().map(|&create| KtlintRule::provider(create)).collect()
 }
 
-const CHECKS: [Option<fn() -> KtlintRule>; 35] = [
+const CHECKS: [Option<fn() -> KtlintRule>; 36] = [
     composable_annotation_naming_check::CHECK,
     composable_nesting_depth_check::CHECK,
     composition_local_allowlist_check::CHECK,
     composition_local_naming_check::CHECK,
+    computed_state_never_equal_policy_check::CHECK,
     content_emitter_returning_values_check::CHECK,
     content_slot_reused_check::CHECK,
     content_trailing_lambda_check::CHECK,

@@ -4,14 +4,14 @@
 # run it in the background (on testbox: see the testbox memory). Needs tools/sync-compose-rules.sh and tools/sync-ktlint.sh.
 #   extract-goldens.sh [--no-copy]    # --no-copy leaves the cases in target/compose-rules-extract/cases
 #
-# 1. ktlint 1.8.0 (what compose-rules v0.6.8 is built and tested against): the rule tests
+# 1. ktlint 1.8.0 (what compose-rules v0.6.10 is built and tested against): the rule tests
 #    (rules/ktlint/src/test/.../ktlint/*CheckTest.kt) are compiled against ktlint 1.8.0's ktlint-test sources (sparse clone in
 #    third_party/ktlint-1.8.0) patched with a recording hook (extract/CaseRecorder.kt, the 1.8 port of
 #    tools/ktlint-tests/extract/CaseRecorder.kt), and run with JUnit on one class path: ktlint-cli-1.8.0-all.jar first, the
 #    compose-rules -R jar last (its bundled ktlint/Kotlin classes are shadowed, as under the CLI's parent-first -R loader).
 #    Tests that build a KtLintRuleEngine themselves get RecordingKtLintRuleEngine instead. Not recorded: ComposeRuleSetProviderTest
 #    (reflection/Konsist checks of the rule set) and KtlintComposeKtConfigTest (unit test of the config reader): neither lints code.
-# 2. ktlint 2.0.0-ALPHA-4 (replay/ReplayOn20.kt, separate JVM on the ktlint-cli-2.0.0-ALPHA-4-all.jar + the compose jar): every
+# 2. ktlint 2.0 (replay/ReplayOn20.kt, separate JVM on the pinned ktlint-cli-<KTLINT_TAG>-all.jar + the compose jar): every
 #    recorded case is re-run with the compose rules loaded as 2.0's CLI loads a 1.x -R jar (RuleSetProviderV3 service ->
 #    RuleProvider.toRuleV2Provider()) and the same .editorconfig overrides.
 #
@@ -36,7 +36,7 @@ maven=https://repo1.maven.org/maven2
 
 compose_jar=$(ls "$lib"/ktlint-compose-*-all.jar 2>/dev/null | head -1 || true)
 [[ -n $compose_jar && -d $compose ]] || { echo "no compose-rules jar or checkout; run tools/sync-compose-rules.sh" >&2; exit 1; }
-jar20=$(ls "$root"/tools/ktlint-oracle/lib/ktlint-cli-2.0.0-ALPHA-4-all.jar 2>/dev/null || true)
+jar20=$(ls "$root/tools/ktlint-oracle/lib/ktlint-cli-$(sed -n 's/^KTLINT_TAG=//p' "$root/tools/sync-ktlint.sh")-all.jar" 2>/dev/null || true)
 [[ -n $jar20 ]] || { echo "no ktlint 2.0 jar; run tools/sync-ktlint.sh" >&2; exit 1; }
 bin=$(ls -d "$root"/tools/jdk/*/bin 2>/dev/null | head -1 || true)
 java=${bin:+$bin/}java

@@ -1,0 +1,5 @@
+ktlint=1.8
+rules=compose:computed-state-never-equal-policy-check
+ec.ktlint_experimental=enabled
+ec.ktlint_compose=enabled
+test=ComputedStateNeverEqualPolicyCheckTest.errors when neverEqualPolicy is used with computedStateOf

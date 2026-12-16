@@ -20,7 +20,7 @@ as WebAssembly.
 
 - ⚡ **Fast.** 10-200x faster than the JVM tools and 2-16x faster than ktfmt's published GraalVM native
   image ([Performance](#performance)).
-- 🎯 **Identical output.** Byte-identical to ktfmt 0.65 on 6,121 of 6,123 real-world files (both
+- 🎯 **Identical output.** Byte-identical to ktfmt 0.65.1 on 6,121 of 6,123 real-world files (both
   tools reject the other two). Lint violations and `--format` output match ktlint 2.0 in all three
   code styles, and ktlint 1.8 in a compatibility mode ([How we test](#how-we-test)).
 - 🔌 **Drop-in.** The `ktfmt` and `ktlint` binaries accept the originals' flags, messages and exit
@@ -74,7 +74,7 @@ ktfmt --kotlinlang-style --set-exit-if-changed src/
 ktlint --relative "src/**/*.kt" "!src/**/generated/**"
 ```
 
-`ktfmt` formats like ktfmt 0.65. `ktlint` behaves like 2.0.0-ALPHA-4 with all 105 standard rules; for 1.8.0, pass
+`ktfmt` formats like ktfmt 0.65.1. `ktlint` behaves like 2.0.0 with all 107 standard rules; for 1.8.0, pass
 `--ktlint-version=1.8` or set it in `.editorconfig`. [compose-rules](https://github.com/mrmans0n/compose-rules) runs
 natively, and any other `-R` rule set runs through the real ktlint jar at JVM speed. Details and limits:
 [docs/compatibility.md](docs/compatibility.md).
@@ -235,8 +235,8 @@ parsed KDoc, and text edits for codemods. `kt-syntax` is the stable API; the `kt
 
 ## Maintenance
 
-ktrs is maintained by [@Hexay](https://github.com/Hexay). It tracks ktfmt 0.65, ktlint
-2.0.0-ALPHA-4 (plus 1.8.0 in compatibility mode), compose-rules 0.6.8 and the Kotlin 2.4.21 parser. New upstream
+ktrs is maintained by [@Hexay](https://github.com/Hexay). It tracks ktfmt 0.65.1, ktlint
+2.0.0 (plus 1.8.0 in compatibility mode), compose-rules 0.6.10 and the Kotlin 2.5.0 parser. New upstream
 releases are ported and re-checked against the parity gates before a ktrs release. If ktrs output ever differs from
 ktfmt or ktlint on your code, that's a bug: please [open an issue](https://github.com/Hexay/ktrs/issues) with the
 file, or a snippet that reproduces it, and the command line you used.

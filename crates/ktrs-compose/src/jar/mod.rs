@@ -48,7 +48,7 @@ mod tests {
         let version = crate::COMPOSE_RULES_VERSION;
         let jar = lib.join(format!("ktlint-compose-{version}-all.jar"));
         if jar.is_file() {
-            assert_eq!(native_compose_rules_release(&jar), Some(version));
+            assert_eq!(native_compose_rules_release(&jar), Some(version), "{:?}", fingerprint(&[&jar]));
         }
         assert_eq!(native_compose_rules_release(&lib.join("missing.jar")), None);
     }

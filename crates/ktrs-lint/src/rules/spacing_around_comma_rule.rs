@@ -37,9 +37,10 @@ impl RuleV2 for SpacingAroundCommaRule {
         if self.ktlint_version.is_1_8() && ast.element_type(node) == KDOC_CODE_SPAN_TEXT {
             return;
         }
+        let q = self.ktlint_version.quote();
         if ast.is_leaf_element(node) && ast.text_matches(node, ",") && !ast.is_part_of_string(node) {
             if let Some(prev_leaf) = ast.prev_leaf(node).filter(|&it| ast.is_white_space(it)) {
-                let message = format!("Unexpected spacing before \"{}\"", ast.text(node));
+                let message = format!("Unexpected spacing before {q}{}{q}", ast.text(node));
                 emit(ast, ast.start_offset(prev_leaf), &message, true).if_autocorrect_allowed(|| {
                     let is_preceded_by_comment = ast
                         .prev_leaf_matching(prev_leaf, |it| !ast.is_white_space(it))
@@ -67,7 +68,7 @@ impl RuleV2 for SpacingAroundCommaRule {
                 .filter(|&it| !ast.is_white_space(it))
                 .is_some_and(|it| !R_TOKEN_SET.contains(ast.element_type(it)))
             {
-                let message = format!("Missing spacing after \"{}\"", ast.text(node));
+                let message = format!("Missing spacing after {q}{}{q}", ast.text(node));
                 emit(ast, ast.start_offset(node) + 1, &message, true).if_autocorrect_allowed(|| ast.upsert_whitespace_after_me(node, " "));
             }
         }

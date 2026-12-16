@@ -34,7 +34,7 @@
 //!   `parentsWithSelf`, `siblings(forward, withItself)` -> `ast.parents(n)`, `ast.parents_with_self(n)`,
 //!   `ast.siblings_with_itself(n, forward, with_itself)`; `findAllChildrenByClass<T>()` ->
 //!   `find_all_children::<T>(ast, n)` (breadth first over `getChildren()`, root included).
-//! - Where ktlint 1.8.0 (Kotlin 2.2.21) and 2.0.0-ALPHA-4 (Kotlin 2.4.10) PSI differ, pass
+//! - Where ktlint 1.8.0 (Kotlin 2.2.21) and 2.0.0 (Kotlin 2.5.0) PSI differ, pass
 //!   `config.embedded_kotlin()` (known: `quoteIfNeeded` on Latin-1 letters in `setName`, `getContextParameters`).
 //!
 //! Status, the parity gate and how to bump the pin: research/27-custom-rulesets-impl.md.
@@ -48,13 +48,13 @@ pub use core::compose_kt_visitor::ComposeKtVisitor;
 pub use ktlint::compose_rule_set_provider::compose_rule_providers;
 
 /// The ported release.
-pub const COMPOSE_RULES_VERSION: &str = "0.6.8";
+pub const COMPOSE_RULES_VERSION: &str = "0.6.10";
 
 /// (release, content fingerprint) of the ktlint JARs that run natively; the fingerprint is computed by
 /// `ktrs-cli`'s `compose_jar.rs`. Per release: the published `ktlint-compose-<release>-all.jar`, and the Maven
 /// artifacts `io.nlopez.compose.rules:ktlint` + `common-ktlint` merged (as the ktlint Gradle plugin passes them;
 /// same bytecode, the `-all` JAR only relocates kotlin-compiler `psiUtil` calls: research/29).
 pub const NATIVE_JARS: &[(&str, &str)] = &[
-    ("0.6.8", "b8bd8d096c57c4ca4c9d89b1ad87f51717310c85e39f5c0b23fb3de0bf7829b9"),
-    ("0.6.8", "0f5e41c7f4a929ceb0065325063f8556f608a5bc9733ca078cb3a6ea8b671984"),
+    ("0.6.10", "1a29c31eb637ef0970ff4b825fb76f10e35aa50bd30ae83cb66e658c2c0a5246"),
+    ("0.6.10", "01817337cb29701ecd2ce0dd615e998dc6bf152b84a247524334c227f569acca"),
 ];

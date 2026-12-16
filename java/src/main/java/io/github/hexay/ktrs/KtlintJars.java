@@ -27,7 +27,7 @@ import java.util.zip.ZipOutputStream;
  */
 public final class KtlintJars {
     public static final String V1_8 = "1.8.0";
-    public static final String V2_0 = "2.0.0-ALPHA-4";
+    public static final String V2_0 = "2.0.0";
 
     // What the ktlint jar itself provides: loading them again would shadow its own classes.
     private static final List<String> KTLINT_RUNTIME_GROUPS = List.of("com.pinterest", "io.github.ktlint",

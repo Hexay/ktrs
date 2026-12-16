@@ -12,6 +12,7 @@ use crate::core::util::psi_elements::find_all_children;
 pub struct RememberStateMissing;
 
 const METHODS_THAT_NEED_REMEMBERING: &[&str] = &[
+    "computedStateOf",
     "derivedStateOf",
     "mutableStateOf",
     "mutableIntStateOf",

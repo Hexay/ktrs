@@ -34,6 +34,10 @@ compose_compositionlocal-naming/error-when-a-compositionlocal-has-a-wron@1.8
 compose_compositionlocal-naming/error-when-a-compositionlocal-has-a-wron@2.0
 compose_compositionlocal-naming/passes-when-a-compositionlocal-is-well-n@1.8
 compose_compositionlocal-naming/passes-when-a-compositionlocal-is-well-n@2.0
+compose_computed-state-never-equal-policy-check/errors-when-neverequalpolicy-is-used-wit@1.8
+compose_computed-state-never-equal-policy-check/errors-when-neverequalpolicy-is-used-wit@2.0
+compose_computed-state-never-equal-policy-check/passes-when-computedstateof-uses-other-p@1.8
+compose_computed-state-never-equal-policy-check/passes-when-computedstateof-uses-other-p@2.0
 compose_content-emitter-returning-values-check/error-out-when-detecting-a-content-emitt@1.8
 compose_content-emitter-returning-values-check/error-out-when-detecting-a-content-emitt@2.0
 compose_content-slot-reused/errors-when-there-is-a-nullable-slot-bei@1.8
@@ -62,6 +66,14 @@ compose_defaults-visibility/passes-when-defaults-object-has-reduced@1.8
 compose_defaults-visibility/passes-when-defaults-object-has-reduced@2.0
 compose_defaults-visibility/passes-when-defaults-object-has-reduced-2@1.8
 compose_defaults-visibility/passes-when-defaults-object-has-reduced-2@2.0
+compose_lambda-param-event-trailing/error-out-when-detecting-a-lambda-being@1.8
+compose_lambda-param-event-trailing/error-out-when-detecting-a-lambda-being@2.0
+compose_lambda-param-event-trailing/passes-when-a-lambda-is-composable@1.8
+compose_lambda-param-event-trailing/passes-when-a-lambda-is-composable@2.0
+compose_lambda-param-event-trailing/passes-when-a-lambda-is-required@1.8
+compose_lambda-param-event-trailing/passes-when-a-lambda-is-required@2.0
+compose_lambda-param-event-trailing/passes-when-the-function-doesnt-emit-con@1.8
+compose_lambda-param-event-trailing/passes-when-the-function-doesnt-emit-con@2.0
 compose_lambda-param-in-effect/error-out-when-detecting-a-lambda-being@1.8
 compose_lambda-param-in-effect/error-out-when-detecting-a-lambda-being@2.0
 compose_lambda-param-in-effect/error-out-when-detecting-a-lambda-named@1.8
@@ -318,6 +330,8 @@ compose_naming-check/passes-when-a-composable-that-returns-va-2@1.8
 compose_naming-check/passes-when-a-composable-that-returns-va-2@2.0
 compose_param-order-check/error-when-composable-lambda-with-defaul@1.8
 compose_param-order-check/error-when-composable-lambda-with-defaul@2.0
+compose_param-order-check/error-when-modifier-is-misplaced-after-d@1.8
+compose_param-order-check/error-when-modifier-is-misplaced-after-d@2.0
 compose_param-order-check/errors-found-when-ordering-is-wrong@1.8
 compose_param-order-check/errors-found-when-ordering-is-wrong@2.0
 compose_param-order-check/no-errors-when-non-composable-lambda-wit@1.8
@@ -376,6 +390,8 @@ compose_remember-content-missing-check/passes-when-a-retain-movablecontentof-is@
 compose_remember-content-missing-check/passes-when-a-retain-movablecontentof-is@2.0
 compose_remember-content-missing-check/passes-when-a-retain-movablecontentwithr@1.8
 compose_remember-content-missing-check/passes-when-a-retain-movablecontentwithr@2.0
+compose_remember-missing-check/errors-when-a-non-remembered-computedsta@1.8
+compose_remember-missing-check/errors-when-a-non-remembered-computedsta@2.0
 compose_remember-missing-check/errors-when-a-non-remembered-derivedstat@1.8
 compose_remember-missing-check/errors-when-a-non-remembered-derivedstat@2.0
 compose_remember-missing-check/errors-when-a-non-remembered-mutablestat@1.8
@@ -386,6 +402,8 @@ compose_remember-missing-check/passes-when-a-non-remembered-derivedstat@1.8
 compose_remember-missing-check/passes-when-a-non-remembered-derivedstat@2.0
 compose_remember-missing-check/passes-when-a-non-remembered-mutablestat@1.8
 compose_remember-missing-check/passes-when-a-non-remembered-mutablestat@2.0
+compose_remember-missing-check/passes-when-a-remembered-computedstateof@1.8
+compose_remember-missing-check/passes-when-a-remembered-computedstateof@2.0
 compose_remember-missing-check/passes-when-a-remembered-derivedstateof@1.8
 compose_remember-missing-check/passes-when-a-remembered-derivedstateof@2.0
 compose_remember-missing-check/passes-when-a-remembered-mutablestateof@1.8

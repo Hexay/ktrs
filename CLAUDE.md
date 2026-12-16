@@ -52,7 +52,7 @@ Milestone 1: the parser's tree must be identical to the Kotlin compiler's PSI (`
   parity `tools/ktlint-maven/parity.sh`). Spotless Maven `implementation=` swap: `java/src/spotlessMaven` (research/30;
   parity `tools/spotless-maven/parity.sh`). Rule set/reporter JAR handling shared by all plugins: `KtlintJars` in the root jar.
 - `crates/ktrs-ast` — mutable arena AST with IntelliJ `TreeElement` semantics, seeded from `Tree` (for ktlint);
-  conventions in `src/lib.rs`. `crates/ktrs-lint` — ktlint 2.0.0-ALPHA-4 engine + ported rules; status
+  conventions in `src/lib.rs`. `crates/ktrs-lint` — ktlint 2.0.0 engine + ported rules; status
   research/15-ktlint-spike.md; corpus counts per rule research/18-ktlint-corpus-counts.md.
   ktlint 1.8 mode (`ktrs_ktlint_version = 1.8` / `--ktlint-version=1.8`; lint rows, CLI, rule-major `-F` order):
   research/26-ktlint-18-mode.md. Default stays 2.0; a 2.0 change touching a switch keeps the 1.8 branch.
@@ -130,7 +130,7 @@ Milestone 1: the parser's tree must be identical to the Kotlin compiler's PSI (`
 
 ## Rules
 
-- **Kotlin pin is `v2.4.21` everywhere** (psi-dump.sh, sync-kotlin.sh). Bump them together, then rerun
+- **Kotlin pin is `v2.5.0` everywhere** (psi-dump.sh, sync-kotlin.sh). Bump them together, then rerun
   `psi-dump.sh kinds > crates/ktrs-syntax/kinds.tsv` and `cargo xtask codegen`.
 - **Release version** lives in `Cargo.toml` (workspace version + every `workspace.dependencies` ktrs
   entry), `pyproject.toml` (the pre-commit launcher fetches `v<version>`) and `editors/vscode/package.json`

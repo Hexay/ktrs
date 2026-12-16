@@ -9,8 +9,8 @@ each drop-in keeps.
 
 The `io.github.hexay.ktrs` plugin replaces [ktfmt-gradle](https://github.com/cortinico/ktfmt-gradle) 0.27.0. Change only
 the plugin id. The `ktfmt { }` block, the `ktfmtCheck`/`ktfmtFormat*` tasks, `--include-only` and the
-`com.ncorti.ktfmt.gradle.*` imports keep working. Formatting is ktfmt 0.65's; ktfmt-gradle 0.27.0 bundles ktfmt 0.64, so
-the first `ktfmtFormat` after the switch is the ktfmt 0.64 to 0.65 diff.
+`com.ncorti.ktfmt.gradle.*` imports keep working. Formatting is ktfmt 0.65.1's; ktfmt-gradle 0.27.0 bundles ktfmt 0.64, so
+the first `ktfmtFormat` after the switch is the ktfmt 0.64 to 0.65.1 diff.
 
 ```kotlin
 plugins {
@@ -31,7 +31,7 @@ plugins {
 }
 ```
 
-`version` defaults to `"1.8.0"`; `"2.0.0-ALPHA-4"` selects 2.0, and other versions fail the build. compose-rules runs
+`version` defaults to `"1.8.0"`; `"2.0.0"` selects 2.0, and other versions fail the build. compose-rules runs
 natively; other rule sets run the task through the real ktlint jar.
 
 ### kotlinter
@@ -109,7 +109,7 @@ in the plugin's `<dependencies>` keep working, and console output, reports and f
 </plugin>
 ```
 
-`<ktlintVersion>` (property `ktrs.ktlintVersion`) defaults to `1.8.0`; `2.0.0-ALPHA-4` selects 2.0.
+`<ktlintVersion>` (property `ktrs.ktlintVersion`) defaults to `1.8.0`; `2.0.0` selects 2.0.
 
 ### Spotless
 
@@ -132,6 +132,6 @@ options stay as they are (Maven 3.9+, Java 17+):
 </plugin>
 ```
 
-Output is that of ktfmt 0.65 and identical to stock `<ktlint>` 1.8.0 (`tools/spotless-maven/parity.sh`). `<version>` must
-be left out or match (ktfmt `0.65`; ktlint `1.8.0` or `2.0.0-ALPHA-4`). Stock `<ktfmt>` without a `<version>` runs
-Spotless's default, 0.64: the swap then also is the upgrade to 0.65.
+Output is that of ktfmt 0.65.1 and identical to stock `<ktlint>` 1.8.0 (`tools/spotless-maven/parity.sh`). `<version>` must
+be left out or match (ktfmt `0.65.1`; ktlint `1.8.0` or `2.0.0`). Stock `<ktfmt>` without a `<version>` runs
+Spotless's default, 0.64: the swap then also is the upgrade to 0.65.1.

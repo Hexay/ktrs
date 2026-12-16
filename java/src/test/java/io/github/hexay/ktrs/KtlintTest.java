@@ -19,7 +19,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 class KtlintTest {
     /** Fetched by tools/sync-compose-rules.sh; the tests that need it are skipped without it. */
-    static final Path COMPOSE_JAR = Paths.get("../tools/compose-rules/lib/ktlint-compose-0.6.8-all.jar").toAbsolutePath();
+    static final Path COMPOSE_JAR = Paths.get("../tools/compose-rules/lib/ktlint-compose-0.6.10-all.jar").toAbsolutePath();
 
     private static Ktrs ktrs;
 
@@ -77,9 +77,9 @@ class KtlintTest {
 
     @Test
     void versions() {
-        assertEquals("2.0.0-ALPHA-4", KtlintOptions.of(KtlintOptions.VERSION_2_0).version());
+        assertEquals("2.0.0", KtlintOptions.of(KtlintOptions.VERSION_2_0).version());
         IllegalArgumentException e = assertThrows(IllegalArgumentException.class, () -> KtlintOptions.of("1.7.1"));
-        assertEquals("ktrs matches ktlint 1.8.0 and 2.0.0-ALPHA-4, not 1.7.1", e.getMessage());
+        assertEquals("ktrs matches ktlint 1.8.0 and 2.0.0, not 1.7.1", e.getMessage());
     }
 
     @Test

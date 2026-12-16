@@ -20,7 +20,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 class KtrsKtlintStepTest {
-    static final Path COMPOSE_JAR = Paths.get("../tools/compose-rules/lib/ktlint-compose-0.6.8-all.jar").toAbsolutePath();
+    static final Path COMPOSE_JAR = Paths.get("../tools/compose-rules/lib/ktlint-compose-0.6.10-all.jar").toAbsolutePath();
 
     @TempDir
     Path dir;
@@ -67,7 +67,7 @@ class KtrsKtlintStepTest {
     @Test
     void unsupportedVersionsFailAtCreation() {
         IllegalArgumentException e = assertThrows(IllegalArgumentException.class, () -> KtrsKtlintStep.create("1.5.0"));
-        assertTrue(e.getMessage().contains("1.8.0 and 2.0.0-ALPHA-4"), e.getMessage());
+        assertTrue(e.getMessage().contains("1.8.0 and 2.0.0"), e.getMessage());
     }
 
     @Test

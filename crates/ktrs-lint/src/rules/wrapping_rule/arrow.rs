@@ -16,7 +16,7 @@ impl WrappingRule {
             .filter(|&it| ast.element_type(it) == STRING_TEMPLATE)
             .filter(|&it| is_multi_line(ast, it))
             .filter(|&it| is_followed_by_trim_indent(ast, it) || is_followed_by_trim_margin(ast, it))
-            .filter(|_| !ast.prev_sibling(node).is_none_or(|it| ast.text(it).chars().all(char::is_whitespace)))
+            .filter(|_| !self.is_preceded_by_blank(ast, node))
             .is_some();
         if applies {
             // rewriting `"""\n    text\n_""".trimIndent()` to `"""\n    text\n_\n""".trimIndent()`
@@ -25,6 +25,20 @@ impl WrappingRule {
                 ast.raw_insert_before_me(node, entry);
             });
         }
+    }
+
+    fn is_preceded_by_blank(&self, ast: &Ast, node: NodeId) -> bool {
+        let text = ast.prev_sibling(node).map(|it| ast.text(it)).unwrap_or_default();
+        if self.ktlint_version.is_1_8() {
+            return text.chars().all(char::is_whitespace);
+        }
+        // The newline can also be at the end of the previous sibling (inserted by string-template-indent)
+        text.rsplit('\n').next().unwrap_or_default().chars().all(char::is_whitespace)
+    }
+
+    /// 2.0.0 quotes the leaf with `'` (#3512); 1.8 with `"`.
+    fn quoted(&self, text: String) -> String {
+        if self.ktlint_version.is_1_8() { format!("\"{text}\"") } else { format!("'{text}'") }
     }
 
     pub(super) fn rearrange_arrow(&self, ast: &mut Ast, node: NodeId, emit: &mut Emit<'_>) {
@@ -53,7 +67,7 @@ impl WrappingRule {
     }
 
     pub(super) fn require_newline_before_leaf(&self, ast: &mut Ast, node: NodeId, emit: &mut Emit<'_>, indent: &str) {
-        let message = format!("Missing newline before \"{}\"", ast.text(node));
+        let message = format!("Missing newline before {}", self.quoted(ast.text(node)));
         emit(ast, ast.start_offset(node) - 1, &message, true).if_autocorrect_allowed(|| ast.upsert_whitespace_before_me(node, indent));
     }
 
@@ -66,7 +80,7 @@ impl WrappingRule {
         indent: Option<String>,
     ) {
         let node_to_fix = node_after_which_newline_is_required;
-        let message = format!("Missing newline after \"{}\"", ast.text(node_after_which_newline_is_required));
+        let message = format!("Missing newline after {}", self.quoted(ast.text(node_after_which_newline_is_required)));
         emit(ast, ast.start_offset(node_after_which_newline_is_required) + 1, &message, true).if_autocorrect_allowed(|| {
             let temp_indent = indent.unwrap_or_else(|| self.indent_config.child_indent_of(ast, node_to_fix));
             ast.upsert_whitespace_after_me(node_to_fix, &temp_indent);

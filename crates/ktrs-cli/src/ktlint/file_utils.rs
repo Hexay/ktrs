@@ -28,7 +28,14 @@ pub fn file_sequence(patterns: &[String], root_dir: &JPath, user_home: &str, log
         return Ok(result);
     }
 
-    let globs = expand(&patterns_exclusive_existing_files, root_dir, user_home, logger);
+    // 2.0.0 matches the existing files as globs too and keeps what the walk finds; 1.8 lists them first.
+    let patterns_to_expand = if logger.ktlint_version().is_1_8() {
+        patterns_exclusive_existing_files
+    } else {
+        result.clear();
+        patterns.iter().collect()
+    };
+    let globs = expand(&patterns_to_expand, root_dir, user_home, logger);
     let negated_path_matchers = globs
         .iter()
         .filter_map(|g| g.strip_prefix(NEGATION_PREFIX))

@@ -28,7 +28,7 @@ fn the_version_comes_from_the_flag_else_the_working_directory_editorconfig() {
     assert_eq!(resolve_ktlint_version(&tokens(&["--ktlint-version=2.0", "--", "--ktlint-version=1.8"]), p.dir()), Ok(KtlintVersion::V2_0));
     assert_eq!(resolve_ktlint_version(&tokens(&[]), project(&[]).dir()), Ok(KtlintVersion::V2_0));
     assert_eq!(p.run(&["--version"]).out, "ktlint version 1.8.0\n");
-    assert_eq!(p.run(&["--ktlint-version=2.0", "--version"]).out, "ktlint version 2.0.0-ALPHA-4\n");
+    assert_eq!(p.run(&["--ktlint-version=2.0", "--version"]).out, "ktlint version 2.0.0\n");
 }
 
 #[test]
