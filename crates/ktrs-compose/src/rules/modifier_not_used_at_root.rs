@@ -62,7 +62,7 @@ impl ComposeKtVisitor for ModifierNotUsedAtRoot {
             .map(|(_, usage)| usage)
             .collect();
         for value_argument in errors {
-            emitter.report(ast, value_argument.node(), COMPOSABLE_MODIFIER_SHOULD_BE_USED_AT_THE_TOP_MOST_POSSIBLE_PLACE, false);
+            emitter.report(ast, value_argument.node(), COMPOSABLE_MODIFIER_SHOULD_BE_USED_AT_THE_TOP_MOST_POSSIBLE_PLACE, None);
         }
     }
 }

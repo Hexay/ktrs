@@ -17,13 +17,17 @@ This mode ports 1.8's rule differences, its rule-by-rule autocorrect order and i
 
 ## Custom rule sets
 
-`-R` jars are supported, in `ktlint` and `ktrs lint`. [compose-rules](https://github.com/mrmans0n/compose-rules) 0.6.10, by
-far the most used rule set, runs natively with output identical to the jar (the `-all.jar` and the Maven artifacts). Any
-other rule set or reporter jar hands the whole run to the real ktlint jar (downloaded once and checked by SHA-256; needs
-Java), so it works at JVM speed ([research/27](../research/27-custom-rulesets-impl.md)).
+`-R` jars are supported, in `ktlint` and `ktrs lint`. [compose-rules](https://github.com/mrmans0n/compose-rules) 0.7.0, by
+far the most used rule set, runs natively with output identical to the jar (the `-all.jar`, the `-slim.jar` and the Maven
+artifact). Any other rule set or reporter jar, older compose-rules releases included, hands the whole run to the real
+ktlint jar (downloaded once and checked by SHA-256; needs Java), so it works at JVM speed
+([research/27](../research/27-custom-rulesets-impl.md)).
 
-compose-rules 0.6.10 is built for ktlint 1.x: ktlint 2.0.0 loads it but never runs its rules, and ktrs does the same, so
-it reports only with `--ktlint-version=1.8`.
+compose-rules 0.7.0 is built for ktlint 2.0.0. ktlint 1.8.0 can't load it, and ktrs does the same with
+`--ktlint-version=1.8`: the run fails with ktlint's "is missing a class implementing interface … RuleSetProviderV3"
+error (exit code 1). The Gradle plugins on 1.8 lint without the rule set, as ktlint-gradle does, and the Spotless step
+fails, as Spotless's `ktlint("1.8.0")` does. On ktlint 1.8, stay on
+compose-rules 0.6.10, the last release for ktlint 1.x: it runs through the real ktlint jar.
 
 ## ktfmt version
 

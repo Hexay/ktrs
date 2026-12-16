@@ -192,7 +192,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with: { name: "parity-ktlint-1.8-${{ matrix.style }}", path: target/parity, if-no-files-found: ignore }
 
-  # compose-rules: ktlint + the -R jar vs ktrs's native port, 1.8 and 2.0 (research/27).
+  # compose-rules: ktlint + the -R jar vs ktrs's native port, 2.0 only (1.8.0 can't load the pin: research/27).
   compose:
     needs: corpus
     runs-on: ubuntu-24.04
@@ -200,7 +200,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        version: ["1.8", "2.0"]
+        version: ["2.0"]
         mode: [compose-only, with-standard]
     env: { VERSIONS: "${{ matrix.version }}", MODES: "${{ matrix.mode }}" }
     steps:

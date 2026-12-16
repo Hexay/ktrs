@@ -31,8 +31,8 @@ plugins {
 }
 ```
 
-`version` defaults to `"1.8.0"`; `"2.0.0"` selects 2.0, and other versions fail the build. compose-rules runs
-natively; other rule sets run the task through the real ktlint jar.
+`version` defaults to `"1.8.0"`; `"2.0.0"` selects 2.0, and other versions fail the build. compose-rules 0.7.0 runs
+natively and needs `"2.0.0"`; other rule sets (older compose-rules too) run the task through the real ktlint jar.
 
 ### kotlinter
 
@@ -72,7 +72,8 @@ spotless {
 
 `KtrsKtlintStep` gives the same results as Spotless's `ktlint("1.8.0")` step
 ([research/28](../research/28-spotless-ktlint-step.md)). `withCustomRuleSets(files)` takes jar files; only compose-rules
-is supported there, other rule sets need Spotless's `ktlint()`.
+0.7.0 is supported there, with `KtlintOptions.of("2.0.0")` (a ktlint 2.0.0 rule set: the step fails with 1.8.0, as Spotless's does); other rule sets
+need Spotless's `ktlint()`.
 
 ### JVM API and options
 

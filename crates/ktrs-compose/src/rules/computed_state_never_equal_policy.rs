@@ -21,7 +21,7 @@ impl ComposeKtVisitor for ComputedStateNeverEqualPolicy {
             .filter(|it| is_never_equal_policy_call(ast, *it))
             .collect();
         for expression in never_equal_policies {
-            emitter.report(ast, expression, NEVER_EQUAL_POLICY_IN_COMPUTED_STATE, false);
+            emitter.report(ast, expression, NEVER_EQUAL_POLICY_IN_COMPUTED_STATE, None);
         }
     }
 }

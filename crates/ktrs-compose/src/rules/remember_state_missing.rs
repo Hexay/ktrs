@@ -48,7 +48,7 @@ impl ComposeKtVisitor for RememberStateMissing {
             .filter(|(it, _)| !is_remembered(ast, *it, function.node()))
             .collect();
         for (call_expression, name) in not_remembered {
-            emitter.report(ast, call_expression.node(), &error_message(&name), false);
+            emitter.report(ast, call_expression.node(), &error_message(&name), None);
         }
     }
 }

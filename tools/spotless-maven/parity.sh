@@ -88,8 +88,6 @@ kotlin() {
       <ktlint_code_style>ktlint_official</ktlint_code_style></editorConfigOverride></ktlint></kotlin>" ;;
     ktlint-editorconfig) echo "<kotlin>$inc<ktlint><editorConfigPath>config/ktlint.editorconfig</editorConfigPath>
       </ktlint></kotlin>" ;;
-    ktlint-compose|real-compose) echo "<kotlin>$inc<ktlint><customRuleSets>
-      <value>io.nlopez.compose.rules:ktlint:0.6.10</value></customRuleSets></ktlint></kotlin>" ;;
     *) echo "unknown scenario $1" >&2; return 1 ;;
   esac
 }
@@ -100,9 +98,6 @@ sources() {
     real-ktfmt|real-ktlint)
       mkdir -p "$2/src/main/kotlin"; cp -r "$corpus/okhttp/okhttp/src/commonJvmAndroid/kotlin/." "$2/src/main/kotlin/"
       cp "$corpus/okhttp/.editorconfig" "$2/" ;;
-    real-compose)
-      mkdir -p "$2/src/main/kotlin"; cp -r "$corpus/nowinandroid/core/designsystem/src/main/kotlin/." "$2/src/main/kotlin/"
-      cp "$corpus/nowinandroid/.editorconfig" "$2/" ;;
     *)
       mkdir -p "$2/src/main/kotlin/demo"; cp "$here"/src/*.kt "$2/src/main/kotlin/demo/"
       cp "$root"/tools/ktlint-gradle/sample/src/main/kotlin/com/example/*.kt "$root/tools/ktlint-gradle/Ui.kt" \
@@ -161,7 +156,7 @@ scenario() {
 }
 
 all="ktfmt-meta ktfmt-google ktfmt-kotlinlang ktfmt-options ktfmt-commas ktlint-default ktlint-override
-  ktlint-editorconfig ktlint-compose real-ktfmt real-ktlint real-compose"
+  ktlint-editorconfig real-ktfmt real-ktlint"
 mkdir -p "$out"
 install_ktrs
 for s in ${*:-$all}; do

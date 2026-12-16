@@ -84,6 +84,34 @@ fn every_failure_exits_1_but_an_unparsable_format_result() {
     assert_eq!(p.run(&[V18, "--reporter=nope", "A.kt"]).exit_code, 1);
 }
 
+/// Needs `tools/sync-compose-rules.sh` (the JAR is not in git); skipped without it.
+#[test]
+fn native_compose_rules_jar_is_no_rule_set_for_1_8() {
+    // As the jars with `-R ktlint-compose-0.7.0-all.jar`: 2.0.0 runs its rules, 1.8.0 finds no RuleSetProviderV3.
+    let jar = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join(format!("../../tools/compose-rules/lib/ktlint-compose-{}-all.jar", ktrs_compose::COMPOSE_RULES_VERSION));
+    if !jar.is_file() {
+        return;
+    }
+    let jar = jar.canonicalize().unwrap().display().to_string();
+    let p = project(&[("A.kt", "@Composable\nfun Foo(modifier: Modifier) {}\n")]);
+    let run = p.run(&["-R", &jar, "--relative", "A.kt"]);
+    assert_eq!(run.exit_code, 1, "{run:?}");
+    assert!(run.out.contains("(can be auto-corrected) (compose:modifier-without-default-check)"), "{}", run.out);
+    assert!(!run.out.contains("RuleSetProviderV3"), "{}", run.out);
+    let generate = [V18, "-R", &jar, "generateEditorConfig", "--code-style=ktlint_official"];
+    for args in [&[V18, "-R", &jar, "A.kt"][..], &[V18, "-R", &jar, "-F", "A.kt"], &generate] {
+        let run = p.run(args);
+        assert_eq!(run.exit_code, 1, "{run:?}");
+        let error = format!(
+            " ERROR com.pinterest.ktlint.cli.internal.KtlintServiceLoader -- JAR file '{jar}' is missing a class implementing interface \
+             'com.pinterest.ktlint.cli.ruleset.core.api.RuleSetProviderV3' (run in debug mode for more information){LINE_SEPARATOR}"
+        );
+        assert!(run.out.ends_with(&error), "{}", run.out);
+        assert!(!run.out.contains("A.kt:"), "{}", run.out);
+    }
+}
+
 #[test]
 fn stdin_parse_failure_is_reported_as_a_row_with_exit_0() {
     for format in [false, true] {

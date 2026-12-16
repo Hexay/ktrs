@@ -19,7 +19,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 class KtlintTest {
     /** Fetched by tools/sync-compose-rules.sh; the tests that need it are skipped without it. */
-    static final Path COMPOSE_JAR = Paths.get("../tools/compose-rules/lib/ktlint-compose-0.6.10-all.jar").toAbsolutePath();
+    static final Path COMPOSE_JAR = Paths.get("../tools/compose-rules/lib/ktlint-compose-0.7.0-all.jar").toAbsolutePath();
 
     private static Ktrs ktrs;
 
@@ -101,9 +101,13 @@ class KtlintTest {
     @Test
     void composeRulesRunNatively() throws Exception {
         assumeTrue(Files.isRegularFile(COMPOSE_JAR), "needs tools/sync-compose-rules.sh");
-        KtlintOptions options = KtlintOptions.defaults().withCustomRuleSets(List.of(COMPOSE_JAR.toFile()));
-        KtlintResult result = ktrs.ktlint("@Composable\nfun MyComposable() {\n    Text(\"x\")\n}\n", options, file(""));
+        String code = "@Composable\nfun MyComposable() {\n    Text(\"x\")\n}\n";
+        KtlintOptions options = KtlintOptions.of(KtlintOptions.VERSION_2_0).withCustomRuleSets(List.of(COMPOSE_JAR.toFile()));
+        KtlintResult result = ktrs.ktlint(code, options, file(""));
         assertTrue(result.violations().stream().anyMatch(v -> v.ruleId().startsWith("compose:")), result.violations().toString());
+        KtlintOptions on18 = KtlintOptions.defaults().withCustomRuleSets(List.of(COMPOSE_JAR.toFile()));
+        KtrsException e = assertThrows(KtrsException.class, () -> ktrs.ktlint(code, on18, file("")));
+        assertTrue(e.getMessage().contains("which ktlint 1.8.0 can't load"), e.getMessage());
     }
 
     @Test

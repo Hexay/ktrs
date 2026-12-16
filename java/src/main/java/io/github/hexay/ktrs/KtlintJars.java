@@ -22,8 +22,8 @@ import java.util.zip.ZipOutputStream;
 /**
  * Rule set and reporter JARs for {@code ktrs ktlint} ({@code -R}, reporter {@code artifact=}), shared by the ktrs build
  * plugins. Upstream plugins put the whole resolved classpath on one class loader; the ktlint CLI loads each JAR on its own
- * and rejects one that declares no provider, so a rule set with dependencies (compose-rules' Maven artifact needs
- * {@code common-ktlint}) becomes one merged JAR.
+ * and rejects one that declares no provider, so a rule set with dependencies (compose-rules' Maven artifact needed
+ * {@code common-ktlint} up to 0.6.10) becomes one merged JAR.
  */
 public final class KtlintJars {
     public static final String V1_8 = "1.8.0";

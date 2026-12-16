@@ -236,7 +236,7 @@ parsed KDoc, and text edits for codemods. `kt-syntax` is the stable API; the `kt
 ## Maintenance
 
 ktrs is maintained by [@Hexay](https://github.com/Hexay). It tracks ktfmt 0.65.1, ktlint
-2.0.0 (plus 1.8.0 in compatibility mode), compose-rules 0.6.10 and the Kotlin 2.5.0 parser. New upstream
+2.0.0 (plus 1.8.0 in compatibility mode), compose-rules 0.7.0 and the Kotlin 2.5.0 parser. New upstream
 releases are ported and re-checked against the parity gates before a ktrs release. If ktrs output ever differs from
 ktfmt or ktlint on your code, that's a bug: please [open an issue](https://github.com/Hexay/ktrs/issues) with the
 file, or a snippet that reproduces it, and the command line you used.

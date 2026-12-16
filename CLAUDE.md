@@ -112,9 +112,9 @@ Milestone 1: the parser's tree must be identical to the Kotlin compiler's PSI (`
   totals; `--experimental` = `ktlint_experimental = enabled`. Oracle (JVM, testbox, background): `KTLINT_CODE_STYLE=<style>
   [KTLINT_EXPERIMENTAL=enabled] tools/ktlint-oracle/ktlint-probe.sh corpus target/ktlint-oracle/<style>[-experimental]
   --rules <ported>`; status and commands research/19-ktlint-parity.md. Pass-by-pass tree diff: `tools/ktlint-tests/oracle-diff.sh` (`cargo ktlint-probe`).
-- `cargo test -p ktrs-compose --release` — compose-rules' own tests as goldens (`testdata/compose-rules/`, both ktlint
-  modes; regenerate: `tools/compose-rules-tests/extract-goldens.sh`, JVM, background). Real code (testbox, background):
-  `tools/compose-rules/parity.sh` (jar+`-R` vs ktrs+`-R`, lint and `-F`, 1.8 and 2.0).
+- `cargo test -p ktrs-compose --release` — compose-rules' own tests as goldens (`testdata/compose-rules/`, ktlint 2.0
+  only: 1.8 can't load the jar; regenerate: `tools/compose-rules-tests/extract-goldens.sh`, JVM, background). Real code
+  (testbox, background): `tools/compose-rules/parity.sh` (jar+`-R` vs ktrs+`-R`, lint and `-F`).
 - `tools/holdout/run.sh` (testbox, background, hours) — held-out corpus: the `ktlint`/`ktfmt` binaries vs the jars on
   20 repos never used for fixes (`tools/holdout/REVISIONS`), via `tools/parity/{ktlint,ktfmt}-compare.sh`; research/21.
   `ktlint-compare.sh` also diffs two ktlint versions (1.8 vs 2.0: research/22).

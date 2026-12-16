@@ -75,7 +75,8 @@ public final class KtlintOptions implements Serializable {
 
     /**
      * Rule set JARs (Spotless's {@code customRuleSets}, as files). ktrs runs the compose-rules release it ports
-     * natively; any other JAR fails the request.
+     * natively (a ktlint {@value #VERSION_2_0} rule set: with {@value #DEFAULT_VERSION} the request fails); any other
+     * JAR fails the request.
      */
     public KtlintOptions withCustomRuleSets(Collection<File> customRuleSets) {
         List<File> files = new ArrayList<>(customRuleSets);

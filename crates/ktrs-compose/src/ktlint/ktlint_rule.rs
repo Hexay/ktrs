@@ -10,7 +10,7 @@ use ktrs_parser::token_set::TokenSet;
 use ktrs_syntax::SyntaxKind::*;
 
 use crate::core::compose_kt_visitor::ComposeKtVisitor;
-use crate::core::emitter::{Decision, Emitter};
+use crate::core::emitter::Emitter;
 use crate::core::util::kt_annotateds::is_composable;
 use crate::core::util::psi_elements::start_offset_from_name;
 use crate::ktlint::editor_config_properties::ComposeProperty;
@@ -34,22 +34,21 @@ pub const ABOUT: About = About {
     issue_tracker_url: "https://github.com/mrmans0n/compose-rules/issues",
 };
 
-/// `abstract class KtlintRule(id, editorConfigProperties) : Rule, ComposeKtVisitor`: the `*Check` classes pass
+/// `abstract class KtlintRule(id, editorConfigProperties) : RuleV2, ComposeKtVisitor`: the `*Check` classes pass
 /// their visitor (upstream: `ComposeKtVisitor by Rule()` or their own overrides).
 pub struct KtlintRule {
     id: &'static str,
     editor_config_properties: Vec<ComposeProperty>,
     visitor: Box<dyn ComposeKtVisitor>,
     config: Option<KtlintComposeKtConfig>,
-    ktlint_version: KtlintVersion,
 }
 
 impl KtlintRule {
     pub fn new(id: &'static str, editor_config_properties: Vec<ComposeProperty>, visitor: Box<dyn ComposeKtVisitor>) -> KtlintRule {
-        KtlintRule { id, editor_config_properties, visitor, config: None, ktlint_version: KtlintVersion::V2_0 }
+        KtlintRule { id, editor_config_properties, visitor, config: None }
     }
 
-    /// `RuleProvider { XCheck() }`.
+    /// `RuleV2Provider { XCheck() }`.
     pub fn provider(create: fn() -> KtlintRule) -> RuleV2Provider {
         RuleV2Provider::new(move || Box::new(create()))
     }
@@ -73,8 +72,7 @@ impl RuleV2 for KtlintRule {
     }
 
     fn before_first_node(&mut self, editor_config: &EditorConfig) {
-        self.ktlint_version = KtlintVersion::of(editor_config);
-        let embedded_kotlin = match self.ktlint_version {
+        let embedded_kotlin = match KtlintVersion::of(editor_config) {
             KtlintVersion::V1_8 => EmbeddedKotlin::V2_2_21,
             KtlintVersion::V2_0 => EmbeddedKotlin::V2_5_0,
         };
@@ -84,10 +82,6 @@ impl RuleV2 for KtlintRule {
 
     fn before_visit_child_nodes(&mut self, ast: &mut Ast, node: NodeId, emit: &mut Emit<'_>) {
         let config = self.config.as_ref().expect("UninitializedPropertyAccessException: lateinit property properties");
-        // ktlint 2.0.0 never reaches a 1.x rule's visit hooks: its ASTNode moved from `org.jetbrains.kotlin.com.intellij` to `com.intellij`.
-        if !self.ktlint_version.is_1_8() {
-            return;
-        }
         let mut emitter = KtlintEmitter { emit };
         if let Some(file) = KtFile::cast(ast, node) {
             self.visitor.visit_file(ast, file, &mut emitter, config);
@@ -105,21 +99,27 @@ impl RuleV2 for KtlintRule {
     }
 }
 
-/// `emit.toEmitter()`.
+/// `private val emitter`: `RuleV2.emit(offset, errorMessage)` or `emit(offset, errorMessage, autoCorrect)`.
 struct KtlintEmitter<'a, 'b> {
     emit: &'a mut Emit<'b>,
 }
 
 impl Emitter for KtlintEmitter<'_, '_> {
-    fn report(&mut self, ast: &Ast, element: NodeId, error_message: &str, can_be_auto_corrected: bool) -> Decision {
+    fn report(&mut self, ast: &mut Ast, element: NodeId, error_message: &str, auto_correct: Option<&mut dyn FnMut(&mut Ast)>) {
         let offset = if psi::is_name_identifier_owner(ast, element) {
             start_offset_from_name(ast, element)
         } else {
             ast.start_offset(element)
         };
-        match (self.emit)(ast, offset, error_message, can_be_auto_corrected) {
-            AutocorrectDecision::AllowAutocorrect => Decision::Fix,
-            AutocorrectDecision::NoAutocorrect => Decision::Ignore,
+        match auto_correct {
+            None => {
+                (self.emit)(ast, offset, error_message, false);
+            }
+            Some(auto_correct) => {
+                if (self.emit)(ast, offset, error_message, true) == AutocorrectDecision::AllowAutocorrect {
+                    auto_correct(ast);
+                }
+            }
         }
     }
 }

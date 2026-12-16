@@ -47,7 +47,7 @@ impl ComposeKtVisitor for ModifierShouldBeForwardedToEveryBranch {
             return;
         }
         for (call, _) in forwarding.into_iter().filter(|&(_, forwards)| !forwards) {
-            emitter.report(ast, call.node(), MISSING_BRANCH_MODIFIER, false);
+            emitter.report(ast, call.node(), MISSING_BRANCH_MODIFIER, None);
         }
     }
 }

@@ -71,7 +71,8 @@ impl Project {
         let cli = KtlintCli { console, working_dir: JPath::from_path(&self.dir), user_home: String::new(), jvm: self.jvm.clone() };
         let args: Vec<String> = args.iter().map(|a| a.to_string()).collect();
         let exit_code = command(&cli, &args);
-        Run { exit_code, out: out.text(), err: err.text() }
+        // Gotcha: on Windows the CLI writes the platform line separator.
+        Run { exit_code, out: out.text().replace("\r\n", "\n"), err: err.text().replace("\r\n", "\n") }
     }
 }
 

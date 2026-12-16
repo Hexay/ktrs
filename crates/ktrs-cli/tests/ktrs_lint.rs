@@ -107,6 +107,9 @@ fn pinned_compose_rules_jar_runs_natively() {
     assert_eq!(run.exit_code, 0, "{run:?}");
     assert_line!(run.out, "compose:.*");
     assert_eq!(lint(&project, &["-R", &jar, "A.kt"]).exit_code, 0);
+    let run = lint(&project, &["-R", &jar, "--ktlint-version=1.8", "A.kt"]);
+    assert_eq!(run.exit_code, 1, "{run:?}");
+    assert_line!(format!("{}{}", run.out, run.err), ".*JAR file '.*' is missing a class implementing interface '.*RuleSetProviderV3'.*");
 }
 
 /// GitHub code scanning reads relative URIs as relative to the repository root.

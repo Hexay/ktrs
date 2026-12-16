@@ -53,7 +53,7 @@ impl ComposeKtVisitor for ParameterOrder {
                 });
             if !should_be_lenient && current_order != proper_order {
                 let message = create_error_message(ast, &current_order, &proper_order);
-                emitter.report(ast, function.node(), &message, false);
+                emitter.report(ast, function.node(), &message, None);
             }
         }
     }

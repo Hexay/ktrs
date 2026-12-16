@@ -71,7 +71,14 @@ fn build(config: &KtlintConfig, engine_warnings: EngineWarnings) -> (KtLintRuleE
     let mut compose = false;
     for jar in &config.rule_sets {
         if ktrs_compose::jar::native_compose_rules_release(Path::new(jar)).is_some() {
-            compose = true;
+            if config.version == KtlintVersion::V1_8 {
+                warnings.push(format!(
+                    "compose-rules {} only loads in ktlint 2.0 (`ktlint.version` is 1.8): linting without '{jar}'",
+                    ktrs_compose::COMPOSE_RULES_VERSION
+                ));
+            } else {
+                compose = true;
+            }
         } else {
             warnings.push(format!(
                 "ktrs runs no custom rule set but compose-rules {}: linting without '{jar}'",
