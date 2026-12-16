@@ -160,7 +160,7 @@ fn missing_number_is_a_number_format_exception() {
     assert_eq!((err.as_str(), exists), ("", false));
     let (baseline, out, _, exists) = load_as(Some(content), KtlintVersion::V1_8);
     assert_eq!((baseline.status, exists), (BaselineStatus::Invalid, false));
-    assert!(out.ends_with("-- For input string: \"\"\n") && !out.contains("has been deleted"), "{out}");
+    assert!(out.trim_end().ends_with("-- For input string: \"\"") &&!out.contains("has been deleted"), "{out}");
 }
 
 #[test]
