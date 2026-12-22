@@ -82,7 +82,8 @@ natively, and any other `-R` rule set runs through the real ktlint jar at JVM sp
 ## Performance
 
 Each tool runs from the command line with the same flags and files. Times are the median wall time of 5
-runs of a **fresh process**, on one Linux machine (Ryzen 7 9700X, 16 CPUs, JDK 21).
+runs of a **fresh process**, on one Linux machine (Ryzen 7 9700X, 16 CPUs, JDK 21). Measured with ktrs 0.5.3,
+ktfmt 0.65, ktlint 2.0.0-ALPHA-4 and ktlint 1.8.0.
 
 **JVM warm-up is included.** Every run starts a new JVM, so JVM times include startup, class loading and
 a cold JIT, which is what a CLI, hook or CI step pays. The last table shows the JVM fully warmed up.
@@ -107,7 +108,7 @@ GraalVM here is the native image ktfmt publishes, which has no PGO. A PGO build 
 | 1.8 mode: lint okhttp | 220 ms | 3.25 s | **15x** |
 | 1.8 mode: lint 7 projects | 1.29 s | 13.05 s | **10x** |
 
-ktlint has no GraalVM column because its published 2.0.0-ALPHA-4 Linux native image crashes on every lint or format.
+ktlint has no GraalVM column because its published Linux native image crashes on every lint or format, in 2.0.0 as in 2.0.0-ALPHA-4.
 
 | JVM warmed up, okhttp | ktrs | JVM, fresh process | JVM, warmed up | ktrs vs warmed up |
 |---|--:|--:|--:|--:|
@@ -194,7 +195,7 @@ Check a pull request's Kotlin files, with each finding shown as an annotation on
 ```yaml
 - uses: actions/checkout@v4
   with: { fetch-depth: 0 }         # changed-only needs the history back to the base commit
-- uses: Hexay/ktrs@v0.5.3          # Linux, macOS and Windows
+- uses: Hexay/ktrs@v0.6.0          # Linux, macOS and Windows
   with:
     check: fmt lint                # ktrs fmt --check and ktrs lint (or just one of them)
     changed-only: true             # only the files the pull request changes
@@ -210,7 +211,7 @@ No Rust needed: on first run, the hook downloads the release binaries for its `r
 
 ```yaml
 - repo: https://github.com/Hexay/ktrs
-  rev: v0.5.3
+  rev: v0.6.0
   hooks:
     - id: ktrs-fmt          # also: ktrs-fmt-check, ktfmt (with ktfmt's flags in `args`)
       args: [--style, kotlinlang]

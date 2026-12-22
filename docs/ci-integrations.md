@@ -9,7 +9,7 @@ stay tracked across commits, without the annotation limit. The job needs `permis
 security-events: write }`, and private repositories need GitHub Code Security:
 
 ```yaml
-- uses: Hexay/ktrs@v0.5.3
+- uses: Hexay/ktrs@v0.6.0
   with:
     check: lint
     sarif: true                    # sarif-category: <name> keeps several uploads apart
@@ -20,7 +20,7 @@ before the push, or with the default branch for a new branch or a force push; `b
 this. Without `check`, the action only installs the binaries, and you run them yourself:
 
 ```yaml
-- uses: Hexay/ktrs@v0.5.3
+- uses: Hexay/ktrs@v0.6.0
 - run: ktrs fmt --check --style kotlinlang
 - run: ktrs lint --reporter github --changed-since origin/main
 ```

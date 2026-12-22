@@ -14,7 +14,7 @@ the first `ktfmtFormat` after the switch is the ktfmt 0.64 to 0.65.1 diff.
 
 ```kotlin
 plugins {
-    id("io.github.hexay.ktrs") version "0.5.3"   // was: id("com.ncorti.ktfmt.gradle") version "0.27.0"
+    id("io.github.hexay.ktrs") version "0.6.0"   // was: id("com.ncorti.ktfmt.gradle") version "0.27.0"
 }
 ```
 
@@ -27,7 +27,7 @@ files match the original with ktlint 1.8.0 ([research/29](../research/29-ktlint-
 
 ```kotlin
 plugins {
-    id("io.github.hexay.ktrs.ktlint") version "0.5.3"   // was: id("org.jlleitschuh.gradle.ktlint") version "14.2.0"
+    id("io.github.hexay.ktrs.ktlint") version "0.6.0"   // was: id("org.jlleitschuh.gradle.ktlint") version "14.2.0"
 }
 ```
 
@@ -43,7 +43,7 @@ the `kotlinter { }` block, `lintKotlin`/`formatKotlin` and the per-source-set ta
 
 ```kotlin
 plugins {
-    id("io.github.hexay.ktrs.kotlinter") version "0.5.3"   // was: id("org.jmailen.kotlinter") version "5.7.0"
+    id("io.github.hexay.ktrs.kotlinter") version "0.6.0"   // was: id("org.jmailen.kotlinter") version "5.7.0"
 }
 ```
 
@@ -56,7 +56,7 @@ plugins {
 ```kotlin
 buildscript {
     repositories { mavenCentral() }
-    dependencies { classpath("io.github.hexay:ktrs:0.5.3") }
+    dependencies { classpath("io.github.hexay:ktrs:0.6.0") }
 }
 
 spotless {
@@ -105,7 +105,7 @@ in the plugin's `<dependencies>` keep working, and console output, reports and f
 <plugin>
   <groupId>io.github.hexay</groupId>                   <!-- was: com.github.gantsign.maven -->
   <artifactId>ktrs-ktlint-maven-plugin</artifactId>    <!-- was: ktlint-maven-plugin -->
-  <version>0.5.3</version>
+  <version>0.6.0</version>
   <executions><execution><goals><goal>check</goal></goals></execution></executions>
 </plugin>
 ```
@@ -128,7 +128,7 @@ options stay as they are (Maven 3.9+, Java 17+):
     </kotlin>
   </configuration>
   <dependencies>
-    <dependency><groupId>io.github.hexay</groupId><artifactId>ktrs</artifactId><version>0.5.3</version></dependency>
+    <dependency><groupId>io.github.hexay</groupId><artifactId>ktrs</artifactId><version>0.6.0</version></dependency>
   </dependencies>
 </plugin>
 ```

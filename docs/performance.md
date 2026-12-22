@@ -1,7 +1,7 @@
 # Performance
 
-All figures: ktrs 0.5.3, Ryzen 7 9700X, 16 CPUs, Linux, JDK 21, 2026-10-30. The machine is shared with other
-work. Absolute times are only comparable within this page.
+All figures: ktrs 0.5.3, ktfmt 0.65, ktlint 2.0.0-ALPHA-4 and 1.8.0, on a Ryzen 7 9700X, 16 CPUs, Linux, JDK 21,
+2026-10-30. The machine is shared with other work. Absolute times are only comparable within this page.
 
 ## How it is measured
 
@@ -72,8 +72,9 @@ is about 2x slower than the default mode, while the 1.8.0 jar is faster than the
 | Lint okhttp (617 files) | 220 ms | 3.25 s | **15x** |
 | Lint 7 projects (6,123 files) | 1.29 s | 13.05 s | **10x** |
 
-**No GraalVM column.** ktlint's 2.0.0-ALPHA-4 `ktlint_linux-x86-64` binary crashes on every lint or format
-(`Could not find 'theUnsafe' field in the Unsafe class`). `public.sh` checks for this and adds the column once a pinned
+**No GraalVM column.** ktlint's `ktlint_linux-x86-64` binary crashes on every lint or format, in 2.0.0-ALPHA-4
+(`Could not find 'theUnsafe' field in the Unsafe class`) and in 2.0.0 (`NullPointerException` in IntelliJ's
+`VarHandleWrapper.getFactory`). `public.sh` checks for this and adds the column once a pinned
 binary works. The macOS and Windows binaries were not tested. This is the published build, not a limit of GraalVM:
 others report working ktlint native images.
 
