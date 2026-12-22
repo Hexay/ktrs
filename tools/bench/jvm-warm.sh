@@ -14,5 +14,5 @@ warm() { # label cwd jar main args...
   echo "== $label"
   (cd "$cwd" && java -Djava.security.manager=allow -cp "$jar" "$here/JvmWarm.java" "$ITERATIONS" "$TAIL" "$main" "$@" 2> /dev/null)
 }
-warm "ktfmt format okhttp" "$W" "$CACHE/jars/ktfmt-0.65-with-dependencies.jar" org.jetbrains.kotlinx.ktfmt.cli.Main --quiet "$W/tree"
-warm "ktlint lint okhttp" "$okhttp" "$CACHE/jars/ktlint-2.0.0-ALPHA-4" io.github.ktlint.core.Main --relative
+warm "ktfmt format okhttp" "$W" "$CACHE/jars/ktfmt-0.65.1-with-dependencies.jar" org.jetbrains.kotlinx.ktfmt.cli.Main --quiet "$W/tree"
+warm "ktlint lint okhttp" "$okhttp" "$CACHE/jars/ktlint-2.0.0" io.github.ktlint.core.Main --relative

@@ -20,7 +20,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 GRADLEW = ROOT / "java" / "gradlew"
 SPOTLESS_VERSION = "8.10.4"
-KTFMT_VERSION = "0.65"
+KTFMT_VERSION = "0.65.1"
 KTRS_VERSION = "0.5.3"
 
 STEPS = {

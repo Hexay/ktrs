@@ -9,7 +9,7 @@ Linux or macOS can rerun them, and `.github/workflows/bench.yml` runs it on a ho
 ```
 cargo build --profile dist --bins                  # or KTRS_BIN=<dir with ktfmt, ktlint, ktrs>
 tools/bench/public.sh                              # everything: ~2 h on a 10-CPU box
-tools/bench/public.sh --only quick --ktlint 2.0.0-ALPHA-4   # what CI runs by default: ~25 min on 4 CPUs
+tools/bench/public.sh --only quick --ktlint 2.0.0   # what CI runs by default: ~25 min on 4 CPUs
 tools/bench/public.sh --list                       # scenario ids and groups (all, quick, fmt, lint)
 ```
 
@@ -23,7 +23,7 @@ Inputs, all pinned and checked:
   moves it). Only `.kt`/`.kts` are kept (6,123 files), under one root `.editorconfig` with
   `ktlint_code_style = ktlint_official`, as in research/13. `CORPUS=<tree>` reuses a prepared tree.
 - Jars, downloaded into the cache and rejected unless their sha256 matches the value in the script: ktfmt 0.64
-  `-with-dependencies` (Maven Central), ktlint 2.0.0-ALPHA-4 and 1.8.0 (the self-executing `ktlint` release assets).
+  `-with-dependencies` (Maven Central), ktlint 2.0.0 and 1.8.0 (the self-executing `ktlint` release assets).
   Another ktlint version needs its sha256 added to `ktlint_sha256`.
 
 Output: `OUT/<id>.json` and `OUT/<id>.md` (hyperfine exports, every run's time, exit code and max RSS),

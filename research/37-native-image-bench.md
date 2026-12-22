@@ -26,6 +26,12 @@ Reading:
 (`ReflectionUtil.<clinit>`, a reflection-config gap; research/13 saw the same). macOS and Windows binaries untested.
 A search of the ktlint issues found no report.
 
+2.0.0 (checked 2026-12-22) still crashes the same three ways, with a new cause: `NullPointerException` in
+`VarHandleWrapper.getFactory`, reached from `UserDataHolderBase.<clinit>`.
+
+A 2.0.0 re-run on 2026-12-22 was discarded: at load average 42 on 16 CPUs, results came out 2-7x slower than the
+published ones for every tool. Compare `perf stat` instructions when the box is busy.
+
 The exit code is 1, the same as "lint errors found", so hyperfine `--ignore-failure` timed the crash as a 2.5 ms run
 and the summary's exit-code warning did not fire. `public.sh` now probes the output first and drops a crashing
 binary. Don't trust a sub-10 ms row without checking it did the work.

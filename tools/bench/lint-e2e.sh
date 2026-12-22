@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# End to end: the ktrs `ktlint` drop-in vs the ktlint 2.0.0-ALPHA-4 and 1.8.0 CLIs and ktlint-rs, run the way
+# End to end: the ktrs `ktlint` drop-in vs the ktlint 2.0.0 and 1.8.0 CLIs and ktlint-rs, run the way
 # users run them (same flags, same files, cwd = the project). Linux. Results: research/20-ktlint-bench.md.
 #
 #   tools/bench/lint-e2e.sh [--runs N] [--only TEXT] [--tools "ktrs kt2 ..."] [--timeout S] [--out DIR]
@@ -15,7 +15,7 @@ set -uo pipefail
 B=${B:-$HOME/work/ktlint-bench}
 CORPUS=${CORPUS:-$B/corpus}
 KTRS=${KTRS:-$HOME/work/ktrs-lbench/target/dist/ktlint}
-KTLINT2=${KTLINT2:-$B/bin/ktlint-2.0.0-ALPHA-4}
+KTLINT2=${KTLINT2:-$B/bin/ktlint-2.0.0}
 KTLINT18=${KTLINT18:-$B/bin/ktlint-1.8.0}
 KTLINT_RS=${KTLINT_RS:-$B/src/target/release/ktlint-rs}
 ONE_CPU=${ONE_CPU:-0}
@@ -28,7 +28,7 @@ while (($#)); do
   esac
 done
 declare -A CMD=([ktrs]=$KTRS [kt2]=$KTLINT2 [kt18]=$KTLINT18 [rs]=$KTLINT_RS [rs-nc]=$KTLINT_RS)
-declare -A NAME=([ktrs]="ktrs" [kt2]="ktlint 2.0.0-ALPHA-4" [kt18]="ktlint 1.8.0"
+declare -A NAME=([ktrs]="ktrs" [kt2]="ktlint 2.0.0" [kt18]="ktlint 1.8.0"
   [rs]="ktlint-rs (default cache, cold)" [rs-nc]="ktlint-rs (cache disabled)")
 W=$(mktemp -d); trap 'rm -rf "$W"' EXIT
 mkdir -p "$OUT"

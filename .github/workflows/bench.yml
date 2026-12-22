@@ -10,7 +10,7 @@ on:
         default: quick
       ktlint:
         description: ktlint jars to compare
-        default: 2.0.0-ALPHA-4
+        default: 2.0.0
       runs:
         description: hyperfine runs per command (5+)
         default: "5"
@@ -30,7 +30,7 @@ jobs:
     timeout-minutes: 360
     env:
       SCENARIOS: ${{ inputs.scenarios || 'quick' }}
-      KTLINTS: ${{ inputs.ktlint || '2.0.0-ALPHA-4' }}
+      KTLINTS: ${{ inputs.ktlint || '2.0.0' }}
       RUNS: ${{ inputs.runs || '5' }}
       HYPERFINE_VERSION: v1.20.0
       HYPERFINE_SHA256: 3285ec7959285288137043dd81dce0dde056227018a8277532d9a364b4f03c2b

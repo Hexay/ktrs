@@ -6,7 +6,7 @@
 #   tools/bench/public.sh [--only LIST] [--ktlint "VERSION..."] [--runs N] [--warmup N] [--out DIR] [--list]
 #
 # LIST: scenario ids and/or groups (all, quick, fmt, lint), comma or space separated; default all. --ktlint: the
-# ktlint jars to compare (default "2.0.0-ALPHA-4 1.8.0"). Env: KTRS_BIN = dir with the ktfmt/ktlint/ktrs binaries
+# ktlint jars to compare (default "2.0.0 1.8.0"). Env: KTRS_BIN = dir with the ktfmt/ktlint/ktrs binaries
 # (default target/dist: `cargo build --profile dist --bins`); CACHE = jars + corpus (default ~/.cache/ktrs-bench);
 # CORPUS = a ready .kt/.kts tree with one root .editorconfig (default: fetched into CACHE); HYPERFINE; ONE_CPU = the
 # CPU for the 1-core scenarios (Linux only, default 0). Results: OUT/<id>.{json,md} and OUT/summary.md.
@@ -14,28 +14,28 @@ set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 root="$(cd "$here/../.." && pwd)"
 
-KTFMT_VERSION=0.65
-KTFMT_SHA256=aba9753b6ab387926179ab7318ba8e0c33dad483ebc72f633e79522265b15214
+KTFMT_VERSION=0.65.1
+KTFMT_SHA256=97caf2a7f78fe4d129e96b53d6df238d00540c2fc35cb930a86548ebfeb36da1
 ktlint_sha256() {
   case $1 in
-    2.0.0-ALPHA-4) echo fb28b3cd57116d1de78867ebd8ce398ede91e91b280b33dc367e0108336b79f1 ;;
+    2.0.0) echo 863fb449dff3d682a28eef9d00efec86e7da80228a413a11d235eda7472478e5 ;;
     1.8.0) echo a3fd620207d5c40da6ca789b95e7f823c54e854b7fade7f613e91096a3706d75 ;;
     *) die "no pinned sha256 for ktlint $1 (add it to ktlint_sha256)" ;;
   esac
 }
 # GraalVM native images published upstream; empty on platforms with no pin (then only the jars run).
-KTLINT_NATIVE_VERSION=2.0.0-ALPHA-4
+KTLINT_NATIVE_VERSION=2.0.0
 case "$(uname -sm)" in
   "Linux x86_64")
     KTFMT_NATIVE_ASSET=ktfmt-linux-x86_64-$KTFMT_VERSION
-    KTFMT_NATIVE_SHA256=3684327b092db9b76fffcb9525decf73f8331ed17e00ce3232769c11cd36d352
+    KTFMT_NATIVE_SHA256=3793d49fd547cc83c78722167f515ee63b46b5cff5bccd48b50a8aa9502b9e2a
     KTLINT_NATIVE_ASSET=ktlint_linux-x86-64
-    KTLINT_NATIVE_SHA256=5775542be982b9c795750c7809ab7c291e3d946eab5214bd3c475bf497fe0073 ;;
+    KTLINT_NATIVE_SHA256=78c02e7af9127883b76fe691ff6607d140b4d6fcb09f3d19847fa111fe96c4f0 ;;
   "Darwin arm64")
     KTFMT_NATIVE_ASSET=ktfmt-macos-aarch64-$KTFMT_VERSION
-    KTFMT_NATIVE_SHA256=d10ec46dadc4ae19e5b8ddc72d10ce45e5be35d632ce9e73c9b8a59d2147fb85
+    KTFMT_NATIVE_SHA256=693acc38e0f922e74560f2fde43b5b2af9ff7a9070fcc79401cd49c5cce9fa66
     KTLINT_NATIVE_ASSET=ktlint_darwin-arm64
-    KTLINT_NATIVE_SHA256=c749d8d6b081288c68b0e8427c6f977a4fd06bf45d1cc68d330cc31262a57556 ;;
+    KTLINT_NATIVE_SHA256=748018a66c540f79382e5977e0dac430b834d8c09e810424fa54afc489e2076d ;;
   *) KTFMT_NATIVE_ASSET= KTLINT_NATIVE_ASSET= ;;
 esac
 
@@ -45,7 +45,7 @@ QUICK="fmt-stdin fmt-precommit fmt-check-okhttp fmt-okhttp fmt-corpus lint-stdin
 
 die() { echo "public.sh: $*" >&2; exit 1; }
 
-ONLY=all KTLINTS="2.0.0-ALPHA-4 1.8.0" RUNS=5 WARMUP=1 OUT=$root/target/bench/public
+ONLY=all KTLINTS="2.0.0 1.8.0" RUNS=5 WARMUP=1 OUT=$root/target/bench/public
 while (($#)); do
   case $1 in
     --only) ONLY=$2; shift 2 ;; --ktlint) KTLINTS=$2; shift 2 ;; --runs) RUNS=$2; shift 2 ;;
