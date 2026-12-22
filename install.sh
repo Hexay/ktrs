@@ -36,7 +36,10 @@ if command -v sha256sum > /dev/null; then actual=$(sha256sum "$tmp/$name.$ext" |
 else actual=$(shasum -a 256 "$tmp/$name.$ext" | cut -d' ' -f1); fi
 [ -n "$expected" ] && [ "$expected" = "$actual" ] || { echo "checksum mismatch for $name.$ext" >&2; exit 1; }
 
-if [ "$ext" = zip ]; then unzip -q "$tmp/$name.zip" -d "$tmp"; else tar xzf "$tmp/$name.tar.gz" -C "$tmp"; fi
+if [ "$ext" != zip ]; then tar xzf "$tmp/$name.tar.gz" -C "$tmp"
+elif command -v unzip > /dev/null; then unzip -q "$tmp/$name.zip" -d "$tmp"
+# Git Bash may lack unzip, and its GNU tar can't read zips; Windows' own bsdtar can.
+else "$(cygpath -S)/tar.exe" -xf "$(cygpath -w "$tmp/$name.zip")" -C "$(cygpath -w "$tmp")"; fi
 mkdir -p "$dir"
 cp "$tmp/$name/ktrs$exe" "$tmp/$name/ktfmt$exe" "$dir/"
 # Releases before the ktlint drop-in don't ship it.
