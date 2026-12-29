@@ -1,7 +1,7 @@
 //! Port of `KotlinParser.java` plus the chameleon (`ILazyParseableElementType.parseContents`)
 //! reparse used when building trees.
 
-use ktrs_syntax::{Parse, SyntaxKind};
+use ktrs_syntax::{EmbeddedKotlin, Parse, SyntaxKind};
 
 use super::Parser;
 use crate::FileKind;
@@ -10,6 +10,15 @@ use crate::builder::{ChameleonCache, LazyLeaf, PsiBuilder, SemanticWhitespaceAwa
 /// `KotlinParser.parse(psiBuilder, psiFile)`: `parseFile` or `parseScript` by file kind.
 pub fn parse(text: &str, kind: FileKind) -> Parse {
     run_top_level(text, |kt_parsing| parse_by_kind(kt_parsing, kind))
+}
+
+/// [`parse`], with the KDoc lexer of `kotlin`.
+pub fn parse_as(text: &str, kind: FileKind, kotlin: EmbeddedKotlin) -> Parse {
+    let psi = PsiBuilder::lex_kotlin(text);
+    let mut sink = TreeSink::for_file(&psi, None);
+    sink.kotlin = kotlin;
+    run_into(psi, |kt_parsing| parse_by_kind(kt_parsing, kind), None, &mut sink);
+    sink.finish()
 }
 
 /// [`parse`], reusing and extending `cache`'s expanded chameleons.

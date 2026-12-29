@@ -110,16 +110,9 @@ pub fn element_to_string(kind: SyntaxKind, is_leaf: bool) -> String {
     }
 }
 
-/// The Kotlin compiler a ktlint release embeds, where its PSI behaves differently. An [`Ast`] carries one
-/// ([`Ast::embedded_kotlin`]) for the differences that sit below a rule's code (`delete`, `KtAnnotated`).
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
-pub enum EmbeddedKotlin {
-    /// ktlint 1.8.0.
-    V2_2_21,
-    /// ktlint 2.0.0.
-    #[default]
-    V2_5_0,
-}
+/// An [`Ast`] carries one ([`Ast::embedded_kotlin`]) for the differences that sit below a rule's code (`delete`,
+/// `KtAnnotated`).
+pub use ktrs_syntax::EmbeddedKotlin;
 
 impl Ast {
     /// The `psiFileName` of `createPsiFileFromText(psiFileName, text)`: the file's path, or `File.kt`/`File.kts`.

@@ -8,7 +8,7 @@ fn byte(text: &str, pos: usize) -> u8 {
     text.as_bytes().get(pos).copied().unwrap_or(0)
 }
 
-fn run(text: &str, mut pos: usize, pred: impl Fn(u8) -> bool) -> usize {
+pub(crate) fn run(text: &str, mut pos: usize, pred: impl Fn(u8) -> bool) -> usize {
     let bytes = text.as_bytes();
     while pos < bytes.len() && pred(bytes[pos]) {
         pos += 1;
@@ -16,7 +16,7 @@ fn run(text: &str, mut pos: usize, pred: impl Fn(u8) -> bool) -> usize {
     pos
 }
 
-fn non_empty(start: usize, end: usize) -> Option<usize> {
+pub(crate) fn non_empty(start: usize, end: usize) -> Option<usize> {
     (end > start).then_some(end)
 }
 

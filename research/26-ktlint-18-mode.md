@@ -56,12 +56,12 @@ Phase 1 makes ktrs reproduce **1.8.0's lint rows and CLI behaviour** on request;
 | E-c | `disabled_rules` / `ktlint_disabled_rules` in `.editorconfig`: a WARN per file (`RuleExecutionContext`) | `create.rs` |
 | E-d | rule exception text names the file, not its path (#3355); standard rules' `About` URLs are pinterest's | `create.rs`, `process.rs` |
 
-Newer KDoc lexer: ktrs shares Kotlin 2.4's KDoc lexer with 2.0; 1.8.0 ran Kotlin 2.2, which had no inline code-span
-state (`CODE_SPAN_TEXT` arrived between 2.2 and 2.4). The no-trailing-spaces KDoc trailing-space branch (d3adc18f)
-compensates for that lexer, so it stays on in 1.8 mode. **comma-spacing** needs the inverse compensation: a KDoc inline
-code span of exactly `` `,` `` becomes a lone `,` leaf under the newer lexer and is flagged, but 1.8.0 kept it inside
-`KDOC_TEXT` (issue #9), so 1.8 mode skips a comma whose element type is `KDOC_CODE_SPAN_TEXT`
-(`spacing_around_comma_rule.rs`; fixture `X6KdocCodeSpanComma.kt`).
+KDoc lexer: 1.8.0 embeds Kotlin 2.2.21, whose KDoc lexer puts a line's trailing spaces in the line break's white space
+and has no code spans; 1.8 mode parses with a port of it (`ktrs-lexer/src/kdoc_2_2.rs`, via `EmbeddedKotlin`;
+`KDocParser` is the same in both). So **no-trailing-spaces**' `KDOC_TEXT` branch (d3adc18f), which compensates for the
+newer lexer, is 2.0 only, and a `` `,` `` code span stays in `KDOC_TEXT` (issue #9). Until issue #18 both modes shared
+the newer lexer, which missed spaces in code fences and flagged one after an opening fence. Fixtures `X6`-`X8`; tokens
+vs the jar's: `cargo test -p ktrs-lexer --test kdoc_2_2` (oracle `tools/ktlint-oracle/KDocLexerOracle.java`).
 
 Not switched, on purpose: positional destructuring (#3365) only parses with the
 2.4 grammar; package-name's regex change is unobservable (underscores are reported first); format-only changes
@@ -118,12 +118,6 @@ say "run in debug mode"; the obsolete-property warning; four small rule fixes (X
 
 ## Remaining differences
 
-- **KDoc whitespace (R7 family), 1 row on the dev corpus, 3 on the held-out tree, in every style**: `no-multi-spaces` on
-  a KDoc line ending in spaces (TickerChannels.kt:51; apollo DefaultHttpRequestComposer.kt:58) and `no-trailing-spaces`
-  on ` * ` lines (kotlinx.serialization Json.kt:681/685). Kotlin 2.2.21's KDoc lexer (1.8.0) gives that whitespace its
-  own token; ktrs shares 2.4's lexer with the 2.0 jar, which misses the same rows. Fixing it needs a 2.2 KDoc-lexer
-  quirk. In `-F` the Json.kt rows are the **only formatted-file difference** left (1 file per style on the held-out
-  tree: the jar trims the trailing space of two ` * ` lines inside a ```` ``` ```` KDoc code block; ktrs keeps it).
 - **1.8's `RunAfterRuleFilter` failure** (e.g. `ktlint_standard_indent = disabled`, which leaves string-template-indent
   without its required predecessor): the jar dies with "Exception in thread "main" java.util.concurrent.ExecutionException:
   java.lang.IllegalStateException: Skipping rule(s) …" plus a JVM stack trace, exit 1. ktrs prints the same first lines
@@ -139,8 +133,7 @@ say "run in debug mode"; the obsolete-property warning; four small rule fixes (X
 - Tests: `cargo test -p ktrs-lint --release --test ktlint_1_8_mode` (one fixture per switch in
   `crates/ktrs-lint/tests/data/ktlint_1_8_mode/`, expected rows from both jars; `X7KdocCodeSpanLexer.kt` stresses the
   KDoc inline-code-span lexer surface — lone punctuation spans, interior commas, operator spans — the class issue #9
-  came from. KDoc *trailing-space* shapes are deliberately left out: they are the opposite, still-unfixed divergence
-  under "Remaining differences" / `known-diffs/ktlint-1.8.tsv`, so a fixture would fail), `--test ktlint_1_8_format` (rule order,
+  came from, `X8KdocTrailingSpaces.kt` its trailing spaces, issue #18), `--test ktlint_1_8_format` (rule order,
   `RunAfterRuleFilter`, when-entry-bracing in both modes), `cargo test -p ktrs-cli --test ktlint_cli_1_8`,
   `--test ktlint_baseline`, and `java_printf`'s unit test.
 - Lint rows and `-F` trees vs the jar (testbox, background, under the bench lock; `NO_FORMAT=1` for rows only):
@@ -199,7 +192,9 @@ Ported from `ktlint-src` tag 1.8.0 (`RuleExecutionContext.kt`, `RuleProviderSort
 | | android_studio | 3 / 0 | 1 |
 
 Before phase 2 the dev corpus differed in 338 / 96 / 1,346 files after `-F` (≈ research/22's 1.8-vs-2.0 jar table).
-The remaining lint rows and the one held-out file (Json.kt) are the KDoc-lexer rows under "Remaining differences".
+The remaining lint rows and the one held-out file (Json.kt) came from the shared KDoc lexer, fixed 2026-12-29 (issue #18):
+the dev corpus has 0 differing lint rows in every style, and both held-out files match in lint and `-F` (the rest of
+the held-out tree was not rerun).
 On the dev corpus the rows `-F` prints are also equal (sorted). The 64 files where 2.0 crashes in indent (E2) format
 without error, as in 1.8.
 

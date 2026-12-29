@@ -4,10 +4,11 @@
 
 mod chars;
 mod kdoc;
+mod kdoc_2_2;
 mod kotlin;
 mod unicode_tables;
 
-use ktrs_syntax::SyntaxKind;
+use ktrs_syntax::{EmbeddedKotlin, SyntaxKind};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Token {
@@ -42,6 +43,14 @@ pub fn tokens_of(text: &str) -> impl Iterator<Item = Token> + '_ {
 
 /// Lexes the text of one `DOC_COMMENT` token into KDoc tokens.
 pub fn tokenize_kdoc(text: &str) -> Vec<Token> {
+    tokenize_kdoc_as(text, EmbeddedKotlin::default())
+}
+
+/// [`tokenize_kdoc`] with the KDoc lexer of `kotlin`.
+pub fn tokenize_kdoc_as(text: &str, kotlin: EmbeddedKotlin) -> Vec<Token> {
+    if kotlin == EmbeddedKotlin::V2_2_21 {
+        return to_tokens(kdoc_2_2::tokens(text));
+    }
     let mut lexer = kdoc::KDocFlexLexer::new(text);
     let raw: Vec<_> = std::iter::from_fn(|| lexer.advance()).collect();
     to_tokens(kdoc::merge_tokens(text, &raw))

@@ -5,7 +5,7 @@ use std::rc::Rc;
 
 use ktrs_ast::psi::EmbeddedKotlin;
 use ktrs_ast::{Ast, NodeId};
-use ktrs_parser::{FileKind, parse_file};
+use ktrs_parser::{FileKind, parse_file_as};
 use ktrs_syntax::SyntaxKind::ERROR_ELEMENT;
 
 use super::RuleExecutionContext;
@@ -29,16 +29,15 @@ pub(crate) fn create_rule_execution_context(
     let normalized_text = normalize_text(&code.content, ktlint_version);
     let position_in_text_locator = PositionInTextLocator::new(&normalized_text);
     let psi_file_name = code.psi_file_name();
-    let parse = parse_file(&normalized_text, FileKind::from_file_name(&psi_file_name));
+    let kotlin = if ktlint_version.is_1_8() { EmbeddedKotlin::V2_2_21 } else { EmbeddedKotlin::V2_5_0 };
+    let parse = parse_file_as(&normalized_text, FileKind::from_file_name(&psi_file_name), kotlin);
     // Before any parse error: see `ktrs_syntax::MissedTokens`.
     if let Some(missed) = parse.first_missed_tokens() {
         return Err(KtLintException::MissedTokens(missed.clone()));
     }
     let mut ast = Ast::from_parse(&parse);
     ast.set_psi_file_name(&psi_file_name);
-    if ktlint_version.is_1_8() {
-        ast.set_embedded_kotlin(EmbeddedKotlin::V2_2_21);
-    }
+    ast.set_embedded_kotlin(kotlin);
     if let Some(error_element) = find_error_element(&ast, ast.root()) {
         let (line, col) = position_in_text_locator
             .locate(ast.utf16_offset(error_element, ast.start_offset(error_element)));

@@ -8,7 +8,7 @@ pub mod kt_tokens;
 pub mod parsing;
 pub mod token_set;
 
-use ktrs_syntax::Parse;
+use ktrs_syntax::{EmbeddedKotlin, Parse};
 
 pub use builder::ChameleonCache;
 
@@ -38,6 +38,11 @@ impl FileKind {
 /// Parses a whole file. `text` must already have CRLF normalized to LF.
 pub fn parse_file(text: &str, kind: FileKind) -> Parse {
     parsing::kotlin_parser::parse(text, kind)
+}
+
+/// [`parse_file`] with the KDoc lexer of `kotlin`; the rest of the grammar is always the newest.
+pub fn parse_file_as(text: &str, kind: FileKind, kotlin: EmbeddedKotlin) -> Parse {
+    parsing::kotlin_parser::parse_as(text, kind, kotlin)
 }
 
 /// [`parse_file`] for callers re-parsing similar text: the result is identical, but lazy blocks,

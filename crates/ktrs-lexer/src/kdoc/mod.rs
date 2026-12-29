@@ -4,9 +4,10 @@
 
 mod merge;
 mod rules;
-mod scan;
+pub(crate) mod scan;
 
 pub(crate) use merge::merge_tokens;
+pub(crate) use rules::is_reference_required_tag;
 
 use ktrs_syntax::SyntaxKind;
 
@@ -157,7 +158,7 @@ impl<'a> KDocFlexLexer<'a> {
     }
 }
 
-const fn byte_set(bytes: &[u8]) -> [bool; 256] {
+pub(crate) const fn byte_set(bytes: &[u8]) -> [bool; 256] {
     let mut set = [false; 256];
     let mut i = 0;
     while i < bytes.len() {

@@ -3,6 +3,7 @@
 
 pub mod caught_panic;
 mod dump;
+mod embedded_kotlin;
 mod generated {
     pub(crate) mod kinds;
 }
@@ -11,6 +12,7 @@ pub mod tree;
 use std::rc::Rc;
 
 pub use dump::psi_dump;
+pub use embedded_kotlin::EmbeddedKotlin;
 pub use generated::kinds::SyntaxKind;
 pub use text_size::{TextRange, TextSize};
 pub use tree::{ElementId, Tree, TreeBuilder};

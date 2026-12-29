@@ -10,14 +10,14 @@ mod kdoc_parser;
 #[cfg(test)]
 mod tests;
 
-use ktrs_syntax::SyntaxKind;
+use ktrs_syntax::{EmbeddedKotlin, SyntaxKind};
 
 use crate::builder::{PsiBuilder, TreeSink};
 use crate::parsing::kotlin_parser::reparse_lazy;
 
 /// The KDoc lexer + `KDocParser` over a `DOC_COMMENT`'s text, unbuilt.
-fn kdoc_builder(text: &str) -> PsiBuilder {
-    let tokens = ktrs_lexer::tokenize_kdoc(text);
+fn kdoc_builder(text: &str, kotlin: EmbeddedKotlin) -> PsiBuilder {
+    let tokens = ktrs_lexer::tokenize_kdoc_as(text, kotlin);
     let mut builder = PsiBuilder::new(text, &tokens);
     kdoc_parser::parse(SyntaxKind::DOC_COMMENT, &mut builder);
     builder
@@ -25,12 +25,12 @@ fn kdoc_builder(text: &str) -> PsiBuilder {
 
 #[cfg(test)]
 fn parse_kdoc(text: &str) -> ktrs_syntax::Parse {
-    kdoc_builder(text).get_tree_built(&reparse_lazy)
+    kdoc_builder(text, EmbeddedKotlin::default()).get_tree_built(&reparse_lazy)
 }
 
 /// `kdocType.parseContents`.
 pub(crate) fn parse_kdoc_into(text: &str, sink: &mut TreeSink) {
-    kdoc_builder(text).build_tree_into(Some(SyntaxKind::DOC_COMMENT), sink, &reparse_lazy);
+    kdoc_builder(text, sink.kotlin).build_tree_into(Some(SyntaxKind::DOC_COMMENT), sink, &reparse_lazy);
 }
 
 /// `KDocLinkParser.parseMarkdownLink`: the Kotlin lexer + `KDocLinkParser` over a link's text.

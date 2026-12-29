@@ -2,7 +2,7 @@
 
 use ktrs_ast::{Ast, NodeId};
 use ktrs_parser::token_set::TokenSet;
-use ktrs_syntax::SyntaxKind::{GT, KDOC_CODE_SPAN_TEXT, RBRACKET, RPAR};
+use ktrs_syntax::SyntaxKind::{GT, RBRACKET, RPAR};
 
 use crate::ast_node_edit::AstNodeEdit;
 use crate::ast_node_extension::AstNodeExtension;
@@ -31,12 +31,6 @@ impl RuleV2 for SpacingAroundCommaRule {
     }
 
     fn before_visit_child_nodes(&mut self, ast: &mut Ast, node: NodeId, emit: &mut Emit<'_>) {
-        // KDoc inline code spans (`` `,` ``) tokenize to a lone `,` leaf only with the newer KDoc lexer
-        // (Kotlin 2.4, ktlint 2.0); ktlint 1.8 (Kotlin 2.2) has no code-span state, so the comma stays
-        // inside KDOC_TEXT and is never flagged. ktrs shares the newer lexer, so skip it in 1.8 mode.
-        if self.ktlint_version.is_1_8() && ast.element_type(node) == KDOC_CODE_SPAN_TEXT {
-            return;
-        }
         let q = self.ktlint_version.quote();
         if ast.is_leaf_element(node) && ast.text_matches(node, ",") && !ast.is_part_of_string(node) {
             if let Some(prev_leaf) = ast.prev_leaf(node).filter(|&it| ast.is_white_space(it)) {

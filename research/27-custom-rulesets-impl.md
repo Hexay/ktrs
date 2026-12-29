@@ -121,7 +121,7 @@ rows + `-F` trees; branch at 6c76ea2's code), when the port also ran in 1.8 mode
 | | 2.0, compose only | 586 | 0 | 0 | 0 |
 | | 2.0, with standard | 822,375 | 0 | 0 | 0 |
 
-Exit codes equal everywhere. The 1.8 differences are the known KDoc-lexer rows of research/26 (standard
+Exit codes equal everywhere. The 1.8 differences were the KDoc-lexer rows of research/26, fixed since (standard
 no-multi-spaces / no-trailing-spaces; Json.kt's ` * ` lines in `-F`), not compose. Held-out compose rows cover 25 of
 the 34 rules (preview-public 120, parameter-naming 114, modifier-missing 83, … , 4 vm-injection).
 cli-diff with 0.6.7 (native): identical, `ruleset_jar_format` included since ktrs names its file workers

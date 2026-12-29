@@ -50,7 +50,7 @@ fn literal(text: &str, pos: usize, lit: &str) -> Option<usize> {
     text[pos..].starts_with(lit).then_some(pos + lit.len())
 }
 
-fn is_reference_required_tag(name: &str) -> bool {
+pub(crate) fn is_reference_required_tag(name: &str) -> bool {
     ["THROWS", "EXCEPTION", "PARAM", "SEE", "PROPERTY", "SAMPLE"]
         .iter()
         .any(|tag| tag.eq_ignore_ascii_case(name))

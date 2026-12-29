@@ -1,7 +1,7 @@
 //! [`TreeSink`]: the tree builder `tree.rs` binds into, shared by a file and all of its
 //! chameleons so each lazy node is built in place instead of being copied out of a sub-tree.
 
-use ktrs_syntax::{MissedTokens, Parse, SyntaxKind, TreeBuilder};
+use ktrs_syntax::{EmbeddedKotlin, MissedTokens, Parse, SyntaxKind, TreeBuilder};
 
 use super::chameleon_cache::ChameleonCache;
 use super::psi_builder::PsiBuilder;
@@ -10,6 +10,8 @@ use super::psi_builder::PsiBuilder;
 pub struct TreeSink {
     tree: TreeBuilder,
     cache: Option<ChameleonCache>,
+    /// Whose KDoc lexer expands the `DOC_COMMENT`s.
+    pub(crate) kotlin: EmbeddedKotlin,
     pub(super) errors: Vec<String>,
     pub(super) missed_tokens: Vec<MissedTokens>,
 }

@@ -307,7 +307,7 @@ pub fn standard_rule_providers() -> Vec<RuleV2Provider> {
         RuleV2Provider::new(|| Box::new(NoMultipleSpacesRule::default())),
         RuleV2Provider::new(|| Box::new(NoSemicolonsRule)).only_in(V1_8),
         RuleV2Provider::new(|| Box::new(NoSingleLineBlockCommentRule)),
-        RuleV2Provider::new(|| Box::new(NoTrailingSpacesRule)),
+        RuleV2Provider::new(|| Box::new(NoTrailingSpacesRule::default())),
         RuleV2Provider::new(|| Box::new(NoUnitReturnRule::default())),
         RuleV2Provider::new(|| Box::new(NoUnusedImportsRule::new())),
         RuleV2Provider::new(|| Box::new(NoWildcardImportsRule::new())),

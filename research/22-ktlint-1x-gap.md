@@ -84,7 +84,7 @@ added, removed or re-defaulted (diffed every `ktlint_*`/`ij_kotlin_*` literal an
 
 **R7 — no-multi-spaces (1 row).** KDoc line ` *           ` (trailing spaces, TickerChannels.kt:51). Rule unchanged
 (only a rename `isWhiteSpace20`→`isWhiteSpace`, same body); most likely the KDoc lexer of Kotlin 2.2.21 vs 2.4.10 splits
-the whitespace differently. Not worth a switch; would need a 2.2 KDoc-lexer quirk.
+the whitespace differently. Confirmed and ported since (issue #18, research/26 "KDoc lexer").
 
 **Zero-row fixes on this corpus** (behaviour differs only on rare input): paren-spacing EOL comment (#3236), annotation
 before lambda (#3268), comment-spacing NPE (#3314), class-signature supertype after EOL comment (#3312), indent tabs before

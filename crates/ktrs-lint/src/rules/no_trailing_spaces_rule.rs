@@ -6,6 +6,7 @@ use ktrs_syntax::SyntaxKind::{EOL_COMMENT, KDOC_END, KDOC_LEADING_ASTERISK, KDOC
 
 use crate::ast_node_edit::AstNodeEdit;
 use crate::ast_node_extension::AstNodeExtension;
+use crate::editorconfig::{EditorConfig, KtlintVersion};
 use crate::element_type::KDOC;
 use crate::rule::{About, Emit, RuleId, RuleV2, TokenSet};
 use crate::rules::STANDARD_RULE_ABOUT;
@@ -13,7 +14,10 @@ use crate::rules::STANDARD_RULE_ABOUT;
 // Non-code outside a KDoc is whitespace or a (leaf) comment token.
 const VISITED_TYPES: TokenSet = TokenSet::or_set(&[COMMENTS, TokenSet::create(&[WHITE_SPACE, KDOC_TEXT])]);
 
-pub struct NoTrailingSpacesRule;
+#[derive(Default)]
+pub struct NoTrailingSpacesRule {
+    ktlint_version: KtlintVersion,
+}
 
 impl RuleV2 for NoTrailingSpacesRule {
     fn rule_id(&self) -> RuleId {
@@ -28,6 +32,10 @@ impl RuleV2 for NoTrailingSpacesRule {
         STANDARD_RULE_ABOUT
     }
 
+    fn before_first_node(&mut self, editor_config: &EditorConfig) {
+        self.ktlint_version = KtlintVersion::of(editor_config);
+    }
+
     fn before_visit_child_nodes(&mut self, ast: &mut Ast, node: NodeId, emit: &mut Emit<'_>) {
         if is_part_of_kdoc(ast, node) {
             if ast.is_white_space(node) && has_trailing_spaces_before_newline(ast, node) {
@@ -39,7 +47,9 @@ impl RuleV2 for NoTrailingSpacesRule {
                     .if_autocorrect_allowed(|| remove_trailing_spaces_before_newline(ast, node));
             }
 
-            if ast.element_type(node) == KDOC_TEXT
+            // New in 2.0, for its KDoc lexer; 1.8 leaves the space after an opening code fence.
+            if !self.ktlint_version.is_1_8()
+                && ast.element_type(node) == KDOC_TEXT
                 && ast.text(node).ends_with(' ')
                 && ast
                     .next_leaf(node)
