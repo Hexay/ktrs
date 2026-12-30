@@ -40,7 +40,7 @@ pub fn parse_file(text: &str, kind: FileKind) -> Parse {
     parsing::kotlin_parser::parse(text, kind)
 }
 
-/// [`parse_file`] with the KDoc lexer of `kotlin`; the rest of the grammar is always the newest.
+/// [`parse_file`] with the lexers and grammar of `kotlin` (node kinds keep the pin's names).
 pub fn parse_file_as(text: &str, kind: FileKind, kotlin: EmbeddedKotlin) -> Parse {
     parsing::kotlin_parser::parse_as(text, kind, kotlin)
 }

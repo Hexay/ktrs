@@ -2,6 +2,7 @@
 //! dispatched on the first byte. Where rules share a first byte, longest match wins and ties go to
 //! the earlier rule, exactly as in the flex spec.
 
+use ktrs_syntax::EmbeddedKotlin;
 use ktrs_syntax::SyntaxKind::{self, *};
 
 use super::scan::{
@@ -72,7 +73,7 @@ impl KotlinLexer<'_> {
                 (SHEBANG_COMMENT, rest_of_line(text, start))
             }
             b'0'..=b'9' => {
-                let int_end = integer_literal(text, start);
+                let int_end = integer_literal(text, start, self.kotlin);
                 // `{INTEGER_LITERAL}\.\.` counts the dots for longest match, then pushes them back.
                 let int_match = if text[int_end..].starts_with("..") {
                     int_end + 2
@@ -115,8 +116,11 @@ impl KotlinLexer<'_> {
             b'*' => self.operator(start, &[(b'=', MULTEQ)], MUL),
             b'%' => self.operator(start, &[(b'=', PERCEQ)], PERC),
             b'&' => self.operator(start, &[(b'&', ANDAND)], AND),
-            // A lone `|` matches no rule: the catch-all makes it a BAD_CHARACTER.
-            b'|' => self.operator(start, &[(b'|', OROR)], OR),
+            // 2.2.21 has no rule for a lone `|`, so its parser never sees a union type or a `|.` either.
+            b'|' => {
+                let one_char = if self.kotlin == EmbeddedKotlin::V2_2_21 { BAD_CHARACTER } else { OR };
+                self.operator(start, &[(b'|', OROR)], one_char)
+            }
             b':' => self.operator(start, &[(b':', COLONCOLON)], COLON),
             b';' => self.operator(start, &[(b';', DOUBLE_SEMICOLON)], SEMICOLON),
             b'[' => (LBRACKET, start + 1),

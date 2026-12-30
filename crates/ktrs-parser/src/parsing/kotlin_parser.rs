@@ -12,9 +12,9 @@ pub fn parse(text: &str, kind: FileKind) -> Parse {
     run_top_level(text, |kt_parsing| parse_by_kind(kt_parsing, kind))
 }
 
-/// [`parse`], with the KDoc lexer of `kotlin`.
+/// [`parse`], with the lexers and grammar of `kotlin`.
 pub fn parse_as(text: &str, kind: FileKind, kotlin: EmbeddedKotlin) -> Parse {
-    let psi = PsiBuilder::lex_kotlin(text);
+    let psi = PsiBuilder::lex_kotlin(text, kotlin);
     let mut sink = TreeSink::for_file(&psi, None);
     sink.kotlin = kotlin;
     run_into(psi, |kt_parsing| parse_by_kind(kt_parsing, kind), None, &mut sink);
@@ -23,7 +23,7 @@ pub fn parse_as(text: &str, kind: FileKind, kotlin: EmbeddedKotlin) -> Parse {
 
 /// [`parse`], reusing and extending `cache`'s expanded chameleons.
 pub fn parse_cached(text: &str, kind: FileKind, cache: &mut ChameleonCache) -> Parse {
-    let psi = PsiBuilder::lex_kotlin(text);
+    let psi = PsiBuilder::lex_kotlin(text, EmbeddedKotlin::default());
     let mut sink = TreeSink::for_file(&psi, Some(std::mem::take(cache)));
     run_into(psi, |kt_parsing| parse_by_kind(kt_parsing, kind), None, &mut sink);
     *cache = sink.take_cache().expect("sink keeps its cache");
@@ -62,14 +62,14 @@ pub fn parse_block_expression(text: &str) -> Parse {
 /// `KotlinParsing.createForTopLevel(new SemanticWhitespaceAwarePsiBuilderImpl(psiBuilder))`, run,
 /// then `psiBuilder.getTreeBuilt()`.
 fn run_top_level(text: &str, parse: impl FnOnce(&mut Parser)) -> Parse {
-    let psi = PsiBuilder::lex_kotlin(text);
+    let psi = PsiBuilder::lex_kotlin(text, EmbeddedKotlin::default());
     let mut sink = TreeSink::for_file(&psi, None);
     run_into(psi, parse, None, &mut sink);
     sink.finish()
 }
 
 fn run_into(psi: PsiBuilder, parse: impl FnOnce(&mut Parser), root_kind: Option<SyntaxKind>, sink: &mut TreeSink) {
-    let mut kt_parsing = Parser::create_for_top_level(SemanticWhitespaceAwarePsiBuilder::new(psi));
+    let mut kt_parsing = Parser::create_for_top_level(SemanticWhitespaceAwarePsiBuilder::new(psi), sink.kotlin);
     parse(&mut kt_parsing);
     kt_parsing.my_builder.psi.build_tree_into(root_kind, sink, &reparse_lazy);
 }

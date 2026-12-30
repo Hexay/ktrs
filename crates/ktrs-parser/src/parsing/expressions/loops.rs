@@ -80,10 +80,10 @@ impl Parser {
                     self.advance(); // VAL_KEYWORD or VAR_KEYWORD
                 }
 
-                if self.at(LPAR) || self.at(LBRACKET) {
+                if self.at(LPAR) || (!self.is_2_2() && self.at(LBRACKET)) {
                     let destructuring_declaration = self.mark();
                     // No var in destructured loop parameter
-                    let mode = if self.lookahead(1) == Some(VAL_KEYWORD) {
+                    let mode = if !self.is_2_2() && self.lookahead(1) == Some(VAL_KEYWORD) {
                         MultiDeclarationMode::FullValOnly
                     } else {
                         MultiDeclarationMode::Short

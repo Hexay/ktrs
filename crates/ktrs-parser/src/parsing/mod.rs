@@ -44,6 +44,11 @@
 //! `kotlin_parser.rs` ports `KotlinParser.java`. Collapsed `BLOCK`/`LAMBDA_EXPRESSION` leaves and
 //! `DOC_COMMENT` tokens are reparsed when the tree is built, over their own text with a fresh
 //! builder (`reparse_lazy`), exactly like the compiler's chameleons.
+//!
+//! # Kotlin 2.2.21
+//! ktlint 1.8 mode parses like the 2.2.21 compiler in its jar. The port follows the pin; each place where 2.2.21 parses
+//! a file differently is an `is_2_2()` branch with its behaviour. After a pin bump, diff the 2.2.21 sources with the new
+//! ones again. Gate: `cargo corpus-diff --kotlin 2.2.21`.
 
 mod abstract_kotlin_parsing;
 mod declarations;
@@ -56,6 +61,8 @@ pub use optional_marker::OptionalMarker;
 pub use token_stream::{
     AbstractTokenStreamPattern, At, AtSet, FirstBefore, LastBefore, Or, TokenStreamPattern, TokenStreamPredicate,
 };
+
+use ktrs_syntax::EmbeddedKotlin;
 
 use crate::builder::{Layer, MarkerHost, PsiBuilder, SemanticWhitespaceAwarePsiBuilder};
 
@@ -70,6 +77,7 @@ pub struct Parser {
     pub(crate) is_lazy: bool,
     /// Index of this context's `ForByClause` builder layer; `None` for top-level parsers.
     by_clause_layer: Option<usize>,
+    kotlin: EmbeddedKotlin,
 }
 
 impl MarkerHost for Parser {
@@ -80,14 +88,20 @@ impl MarkerHost for Parser {
 
 impl Parser {
     /// `KotlinParsing.createForTopLevel`.
-    pub(crate) fn create_for_top_level(builder: SemanticWhitespaceAwarePsiBuilder) -> Parser {
-        Parser { my_builder: builder, is_lazy: true, by_clause_layer: None }
+    pub(crate) fn create_for_top_level(builder: SemanticWhitespaceAwarePsiBuilder, kotlin: EmbeddedKotlin) -> Parser {
+        Parser { my_builder: builder, is_lazy: true, by_clause_layer: None, kotlin }
     }
 
     /// `KotlinParsing.createForTopLevelNonLazy`.
     #[allow(dead_code)] // TODO: only `KotlinLightParser` uses it upstream; not ported yet.
     pub(crate) fn create_for_top_level_non_lazy(builder: SemanticWhitespaceAwarePsiBuilder) -> Parser {
-        Parser { my_builder: builder, is_lazy: false, by_clause_layer: None }
+        Parser { my_builder: builder, is_lazy: false, by_clause_layer: None, kotlin: EmbeddedKotlin::default() }
+    }
+
+    /// Whether to parse like 2.2.21 where its grammar differs from the pin's (see the module docs).
+    #[inline]
+    pub(crate) fn is_2_2(&self) -> bool {
+        self.kotlin == EmbeddedKotlin::V2_2_21
     }
 
     /// `KotlinParsing.createForByClause(myBuilder, isLazy)`: runs `f` on a non-top-level parser

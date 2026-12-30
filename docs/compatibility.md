@@ -11,8 +11,9 @@ ignore it), or pass `--ktlint-version=1.8`:
 ktrs_ktlint_version = 1.8
 ```
 
-This mode ports 1.8's rule differences, its older KDoc lexer, its rule-by-rule autocorrect order and its CLI. Its
-violations and `--format` output are compared with the 1.8.0 jar's on 6,123 files every night
+This mode ports 1.8's rule differences, its older Kotlin parser (2.2.21, so newer syntax is "Not a valid Kotlin file"),
+its rule-by-rule autocorrect order and its CLI. Its violations and `--format` output are compared with the 1.8.0 jar's
+on 6,123 files and on newly generated code every night
 ([research/26](../research/26-ktlint-18-mode.md)).
 
 ## Custom rule sets

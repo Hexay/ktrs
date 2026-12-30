@@ -272,7 +272,7 @@ impl Parser {
             Some(CLASS_KEYWORD | INTERFACE_KEYWORD) => return Some(self.parse_class(detector.is_enum_detected(), true)),
             Some(FUN_KEYWORD) => return Some(self.parse_function()),
             Some(VAL_KEYWORD | VAR_KEYWORD) => return Some(self.parse_property(declaration_parsing_mode)),
-            Some(LPAR | LBRACKET) => {
+            Some(LPAR | LBRACKET) if !self.is_2_2() => {
                 let lookahead = self.lookahead(1);
                 return if lookahead == Some(VAL_KEYWORD) || lookahead == Some(VAR_KEYWORD) {
                     Some(self.parse_property(declaration_parsing_mode))

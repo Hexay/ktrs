@@ -1,5 +1,6 @@
-//! `cargo corpus-diff [dir]`: parses every .kt/.kts under `dir` (default `corpus/`) and diffs our
+//! `cargo corpus-diff [dir] [--kotlin 2.2.21]`: parses every .kt/.kts under `dir` (default `corpus/`) and diffs our
 //! PSI dump against the real compiler's, pre-built by `psi-dump.sh tree <dir> target/oracle/<dir name>`.
+//! `--kotlin 2.2.21`: ktlint 1.8 mode's grammar, dumps from `PSI_KOTLIN=2.2.21 psi-dump.sh` in `target/oracle-2.2.21/`.
 //! Mismatches go to target/corpus-diff.txt; any mismatch or missing dump exits 1. Use a release build for meaningful throughput numbers.
 
 use std::{
@@ -9,8 +10,8 @@ use std::{
     time::{Duration, Instant},
 };
 
-use ktrs_parser::{FileKind, parse_file};
-use ktrs_syntax::psi_dump;
+use ktrs_parser::{FileKind, parse_file_as};
+use ktrs_syntax::{EmbeddedKotlin, psi_dump};
 
 enum Outcome {
     Same,
@@ -19,13 +20,24 @@ enum Outcome {
 }
 
 pub(crate) fn run(root: &Path, args: &[String]) -> Result<(), String> {
-    let dir = args.first().map_or_else(|| root.join("corpus"), PathBuf::from);
+    let (dir, kotlin) = match args {
+        [flag, version, rest @ ..] | [rest @ .., flag, version] if flag == "--kotlin" => match version.as_str() {
+            "2.2.21" => (rest.first(), EmbeddedKotlin::V2_2_21),
+            _ => return Err(format!("--kotlin {version}: only 2.2.21")),
+        },
+        _ => (args.first(), EmbeddedKotlin::default()),
+    };
+    let dir = dir.map_or_else(|| root.join("corpus"), PathBuf::from);
     let dir = fs::canonicalize(&dir).map_err(|e| format!("{}: {e}", dir.display()))?;
     let name = dir.file_name().unwrap().to_string_lossy();
-    let oracle = root.join("target/oracle").join(&*name);
+    let (env, oracles) = match kotlin {
+        EmbeddedKotlin::V2_2_21 => ("PSI_KOTLIN=2.2.21 ", "target/oracle-2.2.21"),
+        EmbeddedKotlin::V2_5_0 => ("", "target/oracle"),
+    };
+    let oracle = root.join(oracles).join(&*name);
     if !oracle.exists() {
         return Err(format!(
-            "no oracle dumps; build them first (JVM, slow):\n  tools/psi-dump/psi-dump.sh tree {name} target/oracle/{name}"
+            "no oracle dumps; build them first (JVM, slow):\n  {env}tools/psi-dump/psi-dump.sh tree {name} {oracles}/{name}"
         ));
     }
 
@@ -39,7 +51,7 @@ pub(crate) fn run(root: &Path, args: &[String]) -> Result<(), String> {
             .chunks(chunk)
             .map(|part| {
                 let (dir, oracle) = (&dir, &oracle);
-                s.spawn(move || part.iter().map(|f| check(dir, oracle, f)).collect::<Vec<_>>())
+                s.spawn(move || part.iter().map(|f| check(dir, oracle, f, kotlin)).collect::<Vec<_>>())
             })
             .collect();
         handles.into_iter().flat_map(|h| h.join().unwrap()).collect()
@@ -87,7 +99,7 @@ struct FileResult {
     parse_time: Duration,
 }
 
-fn check(dir: &Path, oracle: &Path, file: &Path) -> FileResult {
+fn check(dir: &Path, oracle: &Path, file: &Path, kotlin: EmbeddedKotlin) -> FileResult {
     let rel = file.strip_prefix(dir).unwrap();
     let mut result = FileResult { file: file.to_path_buf(), outcome: Outcome::NoOracle, bytes: 0, parse_time: Duration::ZERO };
     let Ok(expected) = fs::read_to_string(oracle.join(format!("{}.txt", rel.display()))) else {
@@ -97,12 +109,30 @@ fn check(dir: &Path, oracle: &Path, file: &Path) -> FileResult {
     let text = fs::read_to_string(file).unwrap_or_default().replace("\r\n", "\n");
     let name = file.file_name().unwrap().to_string_lossy();
     let start = Instant::now();
-    let parse = parse_file(&text, FileKind::from_file_name(&name));
+    let parse = parse_file_as(&text, FileKind::from_file_name(&name), kotlin);
     result.parse_time = start.elapsed();
     result.bytes = text.len();
     let actual = psi_dump(&parse, &name);
-    result.outcome = first_difference(expected.replace("\r\n", "\n").trim_end(), actual.trim_end());
+    let mut expected = expected.replace("\r\n", "\n");
+    if kotlin == EmbeddedKotlin::V2_2_21 {
+        expected = with_the_pins_names(&expected);
+    }
+    result.outcome = first_difference(expected.trim_end(), actual.trim_end());
     result
+}
+
+/// The node types renamed since 2.2.21 (`psi-dump.sh kinds` of both, joined on the field).
+fn with_the_pins_names(dump: &str) -> String {
+    let renamed = dump.lines().map(|line| {
+        let name = line.trim_start();
+        let indent = &line[..line.len() - name.len()];
+        match name {
+            "FUN" => format!("{indent}FUNCTION\n"),
+            "CONTEXT_RECEIVER_LIST" => format!("{indent}CONTEXT_PARAMETER_LIST\n"),
+            _ => format!("{line}\n"),
+        }
+    });
+    renamed.collect()
 }
 
 fn first_difference(expected: &str, actual: &str) -> Outcome {

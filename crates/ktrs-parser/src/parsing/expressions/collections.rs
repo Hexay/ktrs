@@ -50,10 +50,17 @@ impl Parser {
 
     pub(crate) fn parse_inner_expressions(&mut self, missing_element_error_message: &str) {
         loop {
+            if self.is_2_2() && self.at(COMMA) {
+                self.error_and_advance(missing_element_error_message);
+            }
             if self.at(RBRACKET) {
                 break;
             }
-            self.parse_expression_1(missing_element_error_message);
+            if self.is_2_2() {
+                self.parse_expression();
+            } else {
+                self.parse_expression_1(missing_element_error_message);
+            }
 
             if !self.at(COMMA) {
                 break;

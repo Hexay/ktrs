@@ -35,7 +35,7 @@ pub(crate) fn parse_kdoc_into(text: &str, sink: &mut TreeSink) {
 
 /// `KDocLinkParser.parseMarkdownLink`: the Kotlin lexer + `KDocLinkParser` over a link's text.
 pub(crate) fn parse_markdown_link_into(text: &str, sink: &mut TreeSink) {
-    let mut builder = PsiBuilder::lex_kotlin(text);
+    let mut builder = PsiBuilder::lex_kotlin(text, sink.kotlin);
     kdoc_link_parser::parse(SyntaxKind::KDOC_MARKDOWN_LINK, &mut builder);
     builder.build_tree_into(Some(SyntaxKind::KDOC_MARKDOWN_LINK), sink, &reparse_lazy);
 }

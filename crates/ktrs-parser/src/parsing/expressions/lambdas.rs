@@ -76,7 +76,7 @@ impl Parser {
             m.done(self, VALUE_PARAMETER_LIST);
             self.advance(); // ARROW
             params_found = true;
-        } else if matches!(token, Some(IDENTIFIER | COLON | LPAR | LBRACKET)) {
+        } else if matches!(token, Some(IDENTIFIER | COLON | LPAR)) || (token == Some(LBRACKET) && !self.is_2_2()) {
             // Try to parse a simple name list followed by an ARROW
             //   {a -> ...}
             //   {a, b -> ...}
@@ -175,10 +175,10 @@ impl Parser {
 
             if self.at(COLON) {
                 self.error("Expecting parameter name");
-            } else if self.at(LPAR) || self.at(LBRACKET) {
+            } else if self.at(LPAR) || (!self.is_2_2() && self.at(LBRACKET)) {
                 let destructuring_declaration = self.mark();
                 // No var in lambda parameter destructuring
-                let mode = if self.lookahead(1) == Some(VAL_KEYWORD) {
+                let mode = if !self.is_2_2() && self.lookahead(1) == Some(VAL_KEYWORD) {
                     MultiDeclarationMode::FullValOnly
                 } else {
                     MultiDeclarationMode::Short

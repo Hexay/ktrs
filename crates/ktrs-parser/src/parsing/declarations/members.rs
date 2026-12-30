@@ -64,7 +64,8 @@ impl Parser {
         }
         let decl = self.mark();
 
-        let is_companion_block = self.at(COMPANION_KEYWORD) && self.lookahead(1) == Some(LBRACE);
+        let is_companion_block =
+            !self.is_2_2() && self.at(COMPANION_KEYWORD) && self.lookahead(1) == Some(LBRACE);
 
         let mut detector = ModifierDetector::default();
         self.parse_modifier_list_3(Some(&mut detector), TokenSet::EMPTY, /* localDeclaration = */ false);

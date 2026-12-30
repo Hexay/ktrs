@@ -107,11 +107,13 @@ impl Parser {
         if !self.at(RPAR) && !self.at_set(recovery_set) {
             loop {
                 let offset_before = self.my_builder.get_current_offset();
-                if self.at(RPAR) {
+                if self.is_2_2() && self.at(COMMA) {
+                    self.error_and_advance("Expecting a parameter declaration");
+                } else if self.at(RPAR) {
                     break;
                 }
 
-                no_error = parse_parameter(self) && no_error;
+                no_error =parse_parameter(self) && no_error;
 
                 if self.at(COMMA) {
                     self.advance(); // COMMA
@@ -176,7 +178,7 @@ impl Parser {
     fn parse_function_parameter_rest(&mut self, type_required: bool) -> bool {
         let mut no_errors = true;
 
-        if self.at(COMMA) || self.at(RPAR) {
+        if !self.is_2_2() && (self.at(COMMA) || self.at(RPAR)) {
             self.error("Expecting a parameter declaration");
             no_errors = false;
         } else if self.at(IDENTIFIER) && self.lookahead(1) == Some(LT) {

@@ -5,7 +5,7 @@
 use std::cell::RefCell;
 
 use ktrs_lexer::Token;
-use ktrs_syntax::SyntaxKind;
+use ktrs_syntax::{EmbeddedKotlin, SyntaxKind};
 
 use super::production::{Production, ProductionVecs};
 use super::psi_builder::PsiBuilder;
@@ -59,9 +59,9 @@ impl PsiBuilder {
         PsiBuilder::from_tokens(text, tokens.iter().copied())
     }
 
-    /// A builder over `text` lexed by the Kotlin lexer.
-    pub(crate) fn lex_kotlin(text: &str) -> PsiBuilder {
-        PsiBuilder::from_tokens(text, ktrs_lexer::tokens_of(text))
+    /// A builder over `text` lexed by the Kotlin lexer of `kotlin`.
+    pub(crate) fn lex_kotlin(text: &str, kotlin: EmbeddedKotlin) -> PsiBuilder {
+        PsiBuilder::from_tokens(text, ktrs_lexer::tokens_of_as(text, kotlin))
     }
 
     fn from_tokens(text: &str, tokens: impl Iterator<Item = Token>) -> PsiBuilder {

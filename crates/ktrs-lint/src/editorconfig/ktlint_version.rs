@@ -4,6 +4,7 @@
 use std::sync::LazyLock;
 
 use ktrs_editorconfig::{EnumValue, PropertyType};
+use ktrs_syntax::SyntaxKind;
 
 use crate::editorconfig::editor_config::EditorConfig;
 use crate::editorconfig::editor_config_property::{EditorConfigProperty, PropertyRef};
@@ -51,6 +52,15 @@ impl KtlintVersion {
         match self {
             KtlintVersion::V1_8 => "\"",
             KtlintVersion::V2_0 => "'",
+        }
+    }
+
+    /// `elementType.toString()` in violation messages: Kotlin 2.2.21 (1.8) has older names for some node types.
+    pub fn debug_name(self, kind: SyntaxKind) -> &'static str {
+        match kind {
+            SyntaxKind::FUN if self.is_1_8() => "FUN",
+            SyntaxKind::CONTEXT_PARAMETER_LIST if self.is_1_8() => "CONTEXT_RECEIVER_LIST",
+            _ => kind.debug_name(),
         }
     }
 }

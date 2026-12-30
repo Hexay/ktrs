@@ -5,6 +5,7 @@
 mod rules;
 mod scan;
 
+use ktrs_syntax::EmbeddedKotlin;
 use ktrs_syntax::SyntaxKind::{self, *};
 use scan::{escape_sequence, identifier, regular_string_part, run_of};
 
@@ -37,12 +38,14 @@ pub(crate) struct KotlinLexer<'a> {
     required_interpolation_prefix: i32,
     comment_start: usize,
     comment_depth: i32,
+    kotlin: EmbeddedKotlin,
 }
 
 impl<'a> KotlinLexer<'a> {
-    pub(crate) fn new(text: &'a str) -> Self {
+    pub(crate) fn new(text: &'a str, kotlin: EmbeddedKotlin) -> Self {
         KotlinLexer {
             text,
+            kotlin,
             token_start: 0,
             pos: 0,
             state: LexState::Yyinitial,

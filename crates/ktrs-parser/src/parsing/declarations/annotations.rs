@@ -217,7 +217,7 @@ impl Parser {
         self.parse_type_argument_list();
 
         if self.at(LPAR)
-            && !VAL_VAR.contains(self.lookahead(1))
+            && (self.is_2_2() || !VAL_VAR.contains(self.lookahead(1)))
             && !(WHITE_SPACE_OR_COMMENT_BIT_SET.contains(self.my_builder.raw_lookup(-1))
                 && mode.with_significant_whitespace_before_arguments())
         {

@@ -3,9 +3,9 @@
 use ktrs_syntax::SyntaxKind::{self, *};
 
 use super::{
-    CLASS_INTERFACE_SET, CLASS_NAME_RECOVERY_SET, NO_MODIFIERS_BEFORE_FOR_ENUM_ENTRY, LBRACE_RBRACE_SET,
-    LPAR_LBRACE_COLON_CONSTRUCTOR_KEYWORD_SET, NameParsingMode, SOFT_KEYWORDS_AT_MEMBER_START,
-    TYPE_PARAMETER_GT_RECOVERY_SET,
+    CLASS_INTERFACE_SET, CLASS_NAME_RECOVERY_SET, COMMA_SEMICOLON_RBRACE_SET, LBRACE_RBRACE_SET,
+    LPAR_LBRACE_COLON_CONSTRUCTOR_KEYWORD_SET, NO_MODIFIERS_BEFORE_FOR_ENUM_ENTRY, NameParsingMode,
+    SOFT_KEYWORDS_AT_MEMBER_START, TYPE_PARAMETER_GT_RECOVERY_SET,
 };
 use crate::parsing::{OptionalMarker, Parser};
 use crate::token_set::TokenSet;
@@ -196,7 +196,7 @@ impl Parser {
     fn parse_enum_entry(&mut self) -> ParseEnumEntryResult {
         let entry = self.mark();
 
-        self.parse_modifier_list(NO_MODIFIERS_BEFORE_FOR_ENUM_ENTRY);
+        self.parse_modifier_list(if self.is_2_2() { COMMA_SEMICOLON_RBRACE_SET } else { NO_MODIFIERS_BEFORE_FOR_ENUM_ENTRY });
 
         if !self.at_set(SOFT_KEYWORDS_AT_MEMBER_START) && self.at(IDENTIFIER) {
             self.advance(); // IDENTIFIER

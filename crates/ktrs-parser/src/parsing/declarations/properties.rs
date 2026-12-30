@@ -61,7 +61,7 @@ impl Parser {
         let receiver = self.mark();
         let receiver_type_declared = self.parse_receiver_type("property", PROPERTY_NAME_FOLLOW_SET);
 
-        let multi_declaration = self.at(LPAR) || self.at(LBRACKET);
+        let multi_declaration = self.at(LPAR) || (!self.is_2_2() && self.at(LBRACKET));
 
         self.error_if(
             receiver,
@@ -121,13 +121,13 @@ impl Parser {
                 before_name.drop(self);
             }
 
-            return if multi_declaration { DESTRUCTURING_DECLARATION } else { PROPERTY };
+            return if multi_declaration && !self.is_2_2() { DESTRUCTURING_DECLARATION } else { PROPERTY };
         }
 
         before_name.drop(self);
 
         // Destructuring declarations have no accessors or backing fields, so the following tokens are left to the caller
-        if mode.accessors_allowed() && !multi_declaration {
+        if mode.accessors_allowed() && (!multi_declaration || self.is_2_2()) {
             // It's only needed for non-local properties, because in local ones:
             // "val a = 1; b" must not be an infix call of b on "val ...;"
 

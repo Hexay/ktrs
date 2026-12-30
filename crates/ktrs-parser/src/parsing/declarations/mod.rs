@@ -27,7 +27,11 @@ use crate::builder::{EdgeBinder, GREEDY_RIGHT_BINDER};
 use crate::kt_tokens::{MODIFIER_KEYWORDS, VAL_VAR};
 use crate::token_set::TokenSet;
 
-const GT_COMMA_COLON_SET: TokenSet = TokenSet::create(&[GT, COMMA, COLON]);
+/// 2.2.21's `NO_MODIFIERS_BEFORE_FOR_ENUM_ENTRY`.
+const COMMA_SEMICOLON_RBRACE_SET: TokenSet = TokenSet::create(&[COMMA, SEMICOLON, RBRACE]);
+/// 2.2.21's `COMMA_RPAR_RBRACKET_COLON_EQ_SET`.
+const COMMA_RPAR_COLON_EQ_SET: TokenSet = TokenSet::create(&[COMMA, RPAR, COLON, EQ]);
+const GT_COMMA_COLON_SET: TokenSet =TokenSet::create(&[GT, COMMA, COLON]);
 
 const TOP_LEVEL_DECLARATION_FIRST: TokenSet = TokenSet::create(&[
     TYPE_ALIAS_KEYWORD, INTERFACE_KEYWORD, CLASS_KEYWORD, OBJECT_KEYWORD,

@@ -33,7 +33,11 @@ impl LazyLeaf<'_> {
     /// Kotlin lexer's state at a `{` only differs inside a `${...}` template, whose brace
     /// counting agrees with `advanceBalancedBlock`.
     pub(crate) fn relexed_builder(&self) -> PsiBuilder {
-        let (start, end) = (self.start, self.end);
+        let (start, mut end) = (self.start, self.end);
+        // The outer text's newline made this empty token; the leaf's text ends before that newline.
+        if self.outer.orig_types[end - 1] == SyntaxKind::DANGLING_NEWLINE {
+            end -= 1;
+        }
         PsiBuilder::from_lexemes(self.text, &self.outer.lex_starts[start..=end], &self.outer.orig_types[start..end])
     }
 }

@@ -282,7 +282,7 @@ pub fn standard_rule_providers() -> Vec<RuleV2Provider> {
         RuleV2Provider::new(|| Box::new(ImportOrderingRule::new())),
         RuleV2Provider::new(|| Box::new(IndentationRule::new())),
         RuleV2Provider::new(|| Box::new(KdocDelimiterRule)).only_in(V2_0),
-        RuleV2Provider::new(|| Box::new(KdocRule)),
+        RuleV2Provider::new(|| Box::new(KdocRule::default())),
         RuleV2Provider::new(|| Box::new(KdocWrappingRule)),
         RuleV2Provider::new(|| Box::new(LambdaReturnRule)).only_in(V2_0),
         RuleV2Provider::new(|| Box::new(MaxLineLengthRule::new())),

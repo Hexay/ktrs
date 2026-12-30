@@ -10,7 +10,7 @@ use super::psi_builder::PsiBuilder;
 pub struct TreeSink {
     tree: TreeBuilder,
     cache: Option<ChameleonCache>,
-    /// Whose KDoc lexer expands the `DOC_COMMENT`s.
+    /// Whose lexers and grammar expand the chameleons.
     pub(crate) kotlin: EmbeddedKotlin,
     pub(super) errors: Vec<String>,
     pub(super) missed_tokens: Vec<MissedTokens>,

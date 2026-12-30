@@ -113,7 +113,7 @@ impl Parser {
                 && self.lookahead(1) == Some(LPAR)
             {
                 let context_marker = self.mark();
-                if !self.parse_context_parameter_or_receiver_list(false) && local_declaration {
+                if !self.parse_context_parameter_or_receiver_list(false) && local_declaration && !self.is_2_2() {
                     // Rollback the entire context declaration to make it possible to prevent parsing of potential local declarations
                     // that in fact are not declarations (we are trying to parse declarations at first and statements as second).
                     context_marker.rollback_to(self);

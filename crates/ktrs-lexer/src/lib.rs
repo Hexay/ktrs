@@ -37,7 +37,12 @@ pub fn tokenize(text: &str) -> Vec<Token> {
 
 /// [`tokenize`] as an iterator, for callers that store tokens in their own layout.
 pub fn tokens_of(text: &str) -> impl Iterator<Item = Token> + '_ {
-    let mut lexer = kotlin::KotlinLexer::new(text);
+    tokens_of_as(text, EmbeddedKotlin::default())
+}
+
+/// [`tokens_of`] with the Kotlin lexer of `kotlin`.
+pub fn tokens_of_as(text: &str, kotlin: EmbeddedKotlin) -> impl Iterator<Item = Token> + '_ {
+    let mut lexer = kotlin::KotlinLexer::new(text, kotlin);
     std::iter::from_fn(move || lexer.advance()).map(|(kind, start, end)| Token { kind, len: (end - start) as u32 })
 }
 

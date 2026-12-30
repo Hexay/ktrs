@@ -10,7 +10,7 @@ use ktrs_syntax::SyntaxKind::{
 };
 
 use crate::ast_node_extension::AstNodeExtension;
-use crate::editorconfig::{EditorConfigProperty, PropertyRef, safe_enum_value_parser};
+use crate::editorconfig::{EditorConfigProperty, KtlintVersion, PropertyRef, safe_enum_value_parser};
 use crate::rule::{About, EditorConfig, Emit, RuleId, RuleV2, TokenSet};
 use crate::rules::STANDARD_RULE_ABOUT;
 use crate::rules::internal::kotlin_string::remove_surrounding;
@@ -20,11 +20,12 @@ const VISITED_TYPES: TokenSet = TokenSet::create(&[PROPERTY]);
 
 pub struct PropertyNamingRule {
     constant_naming_property: ConstantNamingStyle,
+    ktlint_version: KtlintVersion,
 }
 
 impl PropertyNamingRule {
     pub fn new() -> PropertyNamingRule {
-        PropertyNamingRule { constant_naming_property: CONSTANT_NAMING_PROPERTY.default_value }
+        PropertyNamingRule { constant_naming_property: CONSTANT_NAMING_PROPERTY.default_value, ktlint_version: KtlintVersion::default() }
     }
 }
 
@@ -53,6 +54,7 @@ impl RuleV2 for PropertyNamingRule {
 
     fn before_first_node(&mut self, editor_config: &EditorConfig) {
         self.constant_naming_property = editor_config.get(&CONSTANT_NAMING_PROPERTY);
+        self.ktlint_version = KtlintVersion::of(editor_config);
     }
 
     fn before_visit_child_nodes(&mut self, ast: &mut Ast, node: NodeId, emit: &mut Emit<'_>) {
@@ -64,7 +66,9 @@ impl RuleV2 for PropertyNamingRule {
 
 impl PropertyNamingRule {
     fn visit_property(&self, ast: &Ast, property: NodeId, emit: &mut Emit<'_>) {
-        let Some(identifier) = ast.find_child_by_type(property, IDENTIFIER).filter(|&it| !is_token_keyword_between_backticks(ast, it))
+        let Some(identifier) = ast
+            .find_child_by_type(property, IDENTIFIER)
+            .filter(|&it| !is_token_keyword_between_backticks(ast, it, self.ktlint_version))
         else {
             return;
         };
@@ -128,9 +132,9 @@ fn is_object_value(ast: &Ast, node: NodeId) -> bool {
         && !ast.has_modifier(node, OVERRIDE_KEYWORD)
 }
 
-fn is_token_keyword_between_backticks(ast: &Ast, node: NodeId) -> bool {
+fn is_token_keyword_between_backticks(ast: &Ast, node: NodeId, ktlint_version: KtlintVersion) -> bool {
     let text = if ast.element_type(node) == IDENTIFIER { ast.leaf_text(node) } else { "" };
-    is_keyword(remove_surrounding(text, "`", "`"))
+    is_keyword(remove_surrounding(text, "`", "`"), ktlint_version)
 }
 
 static LOWER_CAMEL_CASE_REGEXP: LazyLock<KotlinRegex> =

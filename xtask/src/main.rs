@@ -24,7 +24,7 @@ fn main() -> ExitCode {
         Some("fmt-diff") => fmt_diff::run(&project_root(), &args[1..]),
         Some("lint-diff") => lint_diff::run(&project_root(), &args[1..]),
         Some("detekt-diff") => detekt_diff::run(&project_root(), &args[1..]),
-        _ => Err("usage: cargo xtask codegen | corpus-diff [dir] | fmt-diff [style] [dir] | lint-diff [style] [--experimental] [--oracle DIR] [--counts] [--require-format] | detekt-diff [default|all-rules] [--oracle DIR] [--counts]"
+        _ => Err("usage: cargo xtask codegen | corpus-diff [dir] [--kotlin 2.2.21] | fmt-diff [style] [dir] | lint-diff [style] [--experimental] [--oracle DIR] [--counts] [--require-format] | detekt-diff [default|all-rules] [--oracle DIR] [--counts]"
             .to_string()),
     };
     match result {

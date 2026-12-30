@@ -4,8 +4,8 @@
 use ktrs_syntax::SyntaxKind::*;
 
 use super::{
-    ACCESSOR_FIRST_OR_PROPERTY_END, COMMA_COLON_RPAR_SET, COMMA_RPAR_RBRACKET_COLON_EQ_SET, RPAR_COLON_LBRACE_EQ_SET,
-    RPAR_IDENTIFIER_COLON_LBRACE_EQ_SET,
+    ACCESSOR_FIRST_OR_PROPERTY_END, COMMA_COLON_RPAR_SET, COMMA_RPAR_COLON_EQ_SET, COMMA_RPAR_RBRACKET_COLON_EQ_SET,
+    RPAR_COLON_LBRACE_EQ_SET, RPAR_IDENTIFIER_COLON_LBRACE_EQ_SET,
 };
 use crate::parsing::Parser;
 use crate::token_set::TokenSet;
@@ -85,6 +85,8 @@ impl Parser {
                     } else {
                         self.error_with_recovery("Expecting val keyword", Some(recovery_set));
                     }
+                } else if self.is_2_2() {
+                    self.parse_modifier_list(COMMA_RPAR_COLON_EQ_SET);
                 } else {
                     self.parse_modifier_list(COMMA_RPAR_RBRACKET_COLON_EQ_SET);
                 }
@@ -97,7 +99,7 @@ impl Parser {
                 }
 
                 // Renaming is only allowed in name-based destructuring
-                if self.at(EQ) && closing_brace == RPAR {
+                if self.at(EQ) && closing_brace == RPAR && !self.is_2_2() {
                     self.advance();
                     self.parse_simple_name_expression();
                 }

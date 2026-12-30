@@ -159,6 +159,9 @@ impl Parser {
         if self.expect_3(LPAR, "Expecting an argument list", Some(EXPRESSION_FOLLOW)) {
             if !self.at(RPAR) {
                 loop {
+                    while self.is_2_2() && self.at(COMMA) {
+                        self.error_and_advance("Expecting an argument");
+                    }
                     self.parse_value_argument();
                     if self.at(COLON) && self.lookahead(1) == Some(IDENTIFIER) {
                         self.error_and_advance_2("Unexpected type specification", 2);
@@ -202,7 +205,7 @@ impl Parser {
         if self.at(MUL) {
             self.advance(); // MUL
         }
-        self.parse_expression_1("Expecting an argument");
+        self.parse_expression_1(if self.is_2_2() { "Expecting an expression" } else { "Expecting an argument" });
         argument.done(self, VALUE_ARGUMENT);
     }
 

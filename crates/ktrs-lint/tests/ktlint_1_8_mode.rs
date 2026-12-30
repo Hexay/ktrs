@@ -81,6 +81,16 @@ fn an_invalid_version_counts_as_2_0() {
     assert_eq!(rows(&engine), expected("2.0"));
 }
 
+/// The 1.8.0 jar reports "Not a valid Kotlin file" for each.
+#[test]
+fn version_1_8_rejects_syntax_newer_than_kotlin_2_2() {
+    for text in ["fun f(p: P) {\n    val [a, b] = p\n}\n", "class A {\n    companion {\n        val b = 1\n    }\n}\n", "val a = 012\n"] {
+        let lints = |version| engine_in(version).lint(&Code::from_snippet(text, false), &mut |_| {}).is_ok();
+        assert!(!lints(KtlintVersion::V1_8), "{text}");
+        assert!(lints(KtlintVersion::V2_0), "{text}");
+    }
+}
+
 /// Also: the version read from the file's own `.editorconfig`; 2.0 dropped the warning.
 #[test]
 fn version_1_8_warns_about_obsolete_disabled_rules_properties() {

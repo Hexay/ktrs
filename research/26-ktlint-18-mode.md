@@ -63,8 +63,14 @@ newer lexer, is 2.0 only, and a `` `,` `` code span stays in `KDOC_TEXT` (issue 
 the newer lexer, which missed spaces in code fences and flagged one after an opening fence. Fixtures `X6`-`X8`; tokens
 vs the jar's: `cargo test -p ktrs-lexer --test kdoc_2_2` (oracle `tools/ktlint-oracle/KDocLexerOracle.java`).
 
-Not switched, on purpose: positional destructuring (#3365) only parses with the
-2.4 grammar; package-name's regex change is unobservable (underscores are reported first); format-only changes
+Grammar: 1.8 mode also parses with 2.2.21's grammar and Kotlin lexer (the `is_2_2()` branches in `ktrs-parser`; the
+list is in `parsing/mod.rs`), so newer syntax (`val [a, b] = p`, `companion { }` blocks, `012`) is "Not a valid Kotlin
+file", as with the jar. Trees vs that compiler's: `cargo corpus-diff corpus --kotlin 2.2.21` (oracle
+`PSI_KOTLIN=2.2.21 tools/psi-dump/psi-dump.sh tree corpus target/oracle-2.2.21/corpus`), fixtures `cargo test -p
+ktrs-parser --test kotlin_2_2`. The tree keeps the pin's node types, so rules that print a type name use
+`KtlintVersion::debug_name` (`fun`, not `function`), and `error` is no keyword for the naming rules. Fixture `X9`.
+
+Not switched, on purpose: package-name's regex change is unobservable (underscores are reported first); format-only changes
 (comment-spacing rewrite, when-entry-bracing #3261, `VisitorModifier`s) are phase 2.
 
 ### CLI (1.8.0's `KtlintCommandLine` and the jar, checked by `cli-diff.sh`)

@@ -1,6 +1,8 @@
 //! Longest-match scanners for the macros of `Kotlin.flex`. Each takes a byte offset at a char
 //! boundary and returns the end offset of the longest match (or `None` when nothing matches).
 
+use ktrs_syntax::EmbeddedKotlin;
+
 use crate::chars::{is_kotlin_identifier_part, is_kotlin_letter};
 
 pub(crate) fn char_at(text: &str, pos: usize) -> Option<char> {
@@ -97,9 +99,10 @@ fn integer_suffix(text: &str, mut pos: usize) -> usize {
     pos
 }
 
-/// `{INTEGER_LITERAL}` at an ASCII digit.
-pub(crate) fn integer_literal(text: &str, pos: usize) -> usize {
-    let mut best = integer_suffix(text, digits_or_underscores(text, pos + 1));
+/// `{INTEGER_LITERAL}` at an ASCII digit. 2.2.21's decimal literals have no leading zero: `012` is `0`, `12`.
+pub(crate) fn integer_literal(text: &str, pos: usize, kotlin: EmbeddedKotlin) -> usize {
+    let lone_zero = kotlin == EmbeddedKotlin::V2_2_21 && byte(text, pos) == b'0';
+    let mut best = integer_suffix(text, if lone_zero { pos + 1 } else { digits_or_underscores(text, pos + 1) });
     if byte(text, pos) == b'0' {
         let body_end = match byte(text, pos + 1) {
             b'x' | b'X' => Some(skip_bytes(text, pos + 2, |b| {

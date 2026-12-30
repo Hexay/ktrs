@@ -11,7 +11,7 @@ use ktrs_syntax::SyntaxKind::{
 };
 
 use crate::ast_node_extension::AstNodeExtension;
-use crate::editorconfig::{EditorConfigProperty, PropertyRef, comma_separated_list_value_parser};
+use crate::editorconfig::{EditorConfigProperty, KtlintVersion, PropertyRef, comma_separated_list_value_parser};
 use crate::rule::{About, EditorConfig, Emit, RuleId, RuleV2, TokenSet};
 use crate::rules::STANDARD_RULE_ABOUT;
 use crate::rules::internal::kotlin_string::remove_surrounding;
@@ -22,11 +22,16 @@ const VISITED_TYPES: TokenSet = TokenSet::create(&[FUN, IMPORT_DIRECTIVE]);
 pub struct FunctionNamingRule {
     is_test_class: bool,
     ignore_when_annotated_with: Vec<String>,
+    ktlint_version: KtlintVersion,
 }
 
 impl FunctionNamingRule {
     pub fn new() -> FunctionNamingRule {
-        FunctionNamingRule { is_test_class: false, ignore_when_annotated_with: IGNORE_WHEN_ANNOTATED_WITH_PROPERTY.default_value.clone() }
+        FunctionNamingRule {
+            is_test_class: false,
+            ignore_when_annotated_with: IGNORE_WHEN_ANNOTATED_WITH_PROPERTY.default_value.clone(),
+            ktlint_version: KtlintVersion::default(),
+        }
     }
 }
 
@@ -55,6 +60,7 @@ impl RuleV2 for FunctionNamingRule {
 
     fn before_first_node(&mut self, editor_config: &EditorConfig) {
         self.ignore_when_annotated_with = editor_config.get(&IGNORE_WHEN_ANNOTATED_WITH_PROPERTY);
+        self.ktlint_version = KtlintVersion::of(editor_config);
     }
 
     fn before_visit_child_nodes(&mut self, ast: &mut Ast, node: NodeId, emit: &mut Emit<'_>) {
@@ -82,7 +88,10 @@ impl RuleV2 for FunctionNamingRule {
         {
             return;
         }
-        if let Some(identifier) = ast.find_child_by_type(node, IDENTIFIER).filter(|&it| !is_token_keyword_between_backticks(ast, it)) {
+        if let Some(identifier) = ast
+            .find_child_by_type(node, IDENTIFIER)
+            .filter(|&it| !is_token_keyword_between_backticks(ast, it, self.ktlint_version))
+        {
             emit(
                 ast,
                 ast.start_offset(identifier),
@@ -190,9 +199,9 @@ fn annotation_entry_name(ast: &Ast, node: NodeId) -> Option<String> {
         .map(|it| ast.text(it))
 }
 
-fn is_token_keyword_between_backticks(ast: &Ast, node: NodeId) -> bool {
+fn is_token_keyword_between_backticks(ast: &Ast, node: NodeId, ktlint_version: KtlintVersion) -> bool {
     let text = if ast.element_type(node) == IDENTIFIER { ast.leaf_text(node) } else { "" };
-    is_keyword(remove_surrounding(text, "`", "`"))
+    is_keyword(remove_surrounding(text, "`", "`"), ktlint_version)
 }
 
 static IGNORE_WHEN_ANNOTATED_WITH_PROPERTY_TYPE: PropertyType<Vec<String>> = PropertyType {

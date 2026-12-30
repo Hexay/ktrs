@@ -75,6 +75,15 @@ pub const MODIFIER_KEYWORDS_ARRAY: &[SyntaxKind] = &[
 
 pub const MODIFIER_KEYWORDS: TokenSet = TokenSet::create(MODIFIER_KEYWORDS_ARRAY);
 
+/// `set` as built from 2.2.21's modifiers, where `contract` was one and `error` was not a keyword at all.
+pub fn modifiers_of_2_2(set: TokenSet) -> TokenSet {
+    if !set.contains(ERROR_KEYWORD) {
+        return set;
+    }
+    let without_error = TokenSet::and_not(set, TokenSet::create(&[ERROR_KEYWORD]));
+    TokenSet::or_set(&[without_error, TokenSet::create(&[CONTRACT_KEYWORD])])
+}
+
 pub const TYPE_MODIFIER_KEYWORDS: TokenSet = TokenSet::create(&[SUSPEND_KEYWORD]);
 pub const TYPE_ARGUMENT_MODIFIER_KEYWORDS: TokenSet = TokenSet::create(&[IN_KEYWORD, OUT_KEYWORD]);
 pub const RESERVED_VALUE_PARAMETER_MODIFIER_KEYWORDS: TokenSet = TokenSet::create(&[OUT_KEYWORD, VARARG_KEYWORD]);

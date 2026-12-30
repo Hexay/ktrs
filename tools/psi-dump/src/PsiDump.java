@@ -12,7 +12,6 @@ import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-import org.jetbrains.kotlin.cli.FrontendConfigurationKeysKt;
 import org.jetbrains.kotlin.cli.common.messages.MessageCollector;
 import org.jetbrains.kotlin.compiler.plugin.CompilerPluginRegistrar;
 import org.jetbrains.kotlin.cli.jvm.compiler.EnvironmentConfigFiles;
@@ -120,10 +119,23 @@ public final class PsiDump {
     private static KtPsiFactory factory() {
         CompilerConfiguration config = new CompilerConfiguration();
         config.put(CommonConfigurationKeys.MESSAGE_COLLECTOR_KEY, MessageCollector.Companion.getNONE());
-        FrontendConfigurationKeysKt.setExtensionsStorage(config, new CompilerPluginRegistrar.ExtensionStorage());
+        setExtensionsStorage(config);
         Project project = KotlinCoreEnvironment.createForProduction(
                 Disposer.newDisposable(), config, EnvironmentConfigFiles.JVM_CONFIG_FILES).getProject();
         return new KtPsiFactory(project, false);
+    }
+
+    /** Required by 2.5.0; 2.2.21 has neither the key nor the need. */
+    private static void setExtensionsStorage(CompilerConfiguration config) {
+        try {
+            Class.forName("org.jetbrains.kotlin.cli.FrontendConfigurationKeysKt")
+                    .getMethod("setExtensionsStorage", CompilerConfiguration.class, CompilerPluginRegistrar.ExtensionStorage.class)
+                    .invoke(null, config, new CompilerPluginRegistrar.ExtensionStorage());
+        } catch (ClassNotFoundException e) {
+            return;
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
     }
 
     private static String dump(KtPsiFactory factory, Path file) throws IOException {

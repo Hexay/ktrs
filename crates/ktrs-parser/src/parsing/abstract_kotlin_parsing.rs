@@ -219,6 +219,7 @@ impl Parser {
     /// The body of upstream's `atSet` after its `tt()`.
     #[inline(never)]
     fn at_set_rest(&mut self, token: Option<SyntaxKind>, set: TokenSet) -> bool {
+        let set = if self.is_2_2() { kt_tokens::modifiers_of_2_2(set) } else { set };
         // `_at_set(set)`, keeping its `tt()` for the second lookup (which can't differ).
         if self.token_matches_set(token, set) {
             return true;

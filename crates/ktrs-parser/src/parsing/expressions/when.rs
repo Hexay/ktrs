@@ -40,7 +40,11 @@ impl Parser {
                     Some(EdgeBinder::TrailingComments),
                 );
             } else {
-                at_when_start.rollback_to(self);
+                if self.is_2_2() {
+                    at_when_start.drop(self);
+                } else {
+                    at_when_start.rollback_to(self);
+                }
                 self.parse_expression();
             }
 
