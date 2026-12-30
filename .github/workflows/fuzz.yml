@@ -1,0 +1,74 @@
+# Nightly differential fuzzing (research/24-fuzzing.md): ktrs vs the pinned JVM tools on code nobody would write, mutated
+# from testdata/. The corpus gates in parity.yml only see code that compiles. Separate from parity.yml because its inputs
+# change every night, so a finding here must not block a release of an unrelated commit. Reproduce a failure with the
+# seed in the log: `tools/fuzz/nightly.sh <job> <seed> <out dir>`.
+name: fuzz
+
+on:
+  schedule:
+    - cron: "0 4 * * *"
+  workflow_dispatch:
+    inputs:
+      seed:
+        description: Seed of an earlier run, to reproduce it (default is this run's number)
+        required: false
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: never
+  KTLINT_18_JAR: tools/ktlint-oracle/lib/ktlint-cli-1.8.0-all.jar
+  KTLINT_18_URL: https://repo1.maven.org/maven2/com/pinterest/ktlint/ktlint-cli/1.8.0/ktlint-cli-1.8.0-all.jar
+
+jobs:
+  diff:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        job: [trees, ktfmt, ktlint-2.0, ktlint-1.8]
+    steps:
+      - uses: actions/checkout@v4
+      - run: printf 'retry = 8\nretry-all-errors\nshow-error\n' > ~/.curlrc
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      # parity.yml's jars; fetched here only when that cache is gone.
+      - id: jars
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            tools/ktlint-oracle/lib
+            tools/ktfmt-oracle/lib
+            tools/compose-rules/lib
+          key: jars-${{ hashFiles('tools/sync-ktlint.sh', 'tools/sync-ktfmt.sh', 'tools/sync-compose-rules.sh') }}-${{ env.KTLINT_18_URL }}
+      - if: steps.jars.outputs.cache-hit != 'true' && matrix.job != 'trees'
+        run: |
+          tools/sync-ktlint.sh; tools/sync-ktfmt.sh
+          curl -sfL --create-dirs -o "$KTLINT_18_JAR" "$KTLINT_18_URL"
+      - run: |
+          rustup toolchain install stable nightly --profile minimal
+          rustup default stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: fuzz-${{ matrix.job }}
+          workspaces: |
+            .
+            fuzz
+      - if: matrix.job != 'trees'
+        run: cargo build --locked --profile ci --bins
+      - env:
+          SEED: ${{ inputs.seed || github.run_number }}
+          KTRS_BIN: ${{ github.workspace }}/target/ci
+        run: tools/parity/gate.sh "fuzz-${{ matrix.job }}" 'target/fuzz/diff/report.md' tools/fuzz/nightly.sh ${{ matrix.job }} "$SEED" target/fuzz
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fuzz-${{ matrix.job }}
+          path: |
+            target/parity
+            target/fuzz/trees*.txt
+            target/fuzz/diff/mismatches.tsv
+            target/fuzz/diff/repro
+          if-no-files-found: ignore

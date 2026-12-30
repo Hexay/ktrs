@@ -86,14 +86,16 @@ Milestone 1: the parser's tree must be identical to the Kotlin compiler's PSI (`
   CI: `.github/workflows/bench.yml`); research/23. `tools/bench/jvm-warm.sh`, `spotless.py`; numbers and method
   `docs/performance.md`, native images research/37.
 - `fuzz/` (own workspace, nightly + cargo-fuzz, Linux) and `tools/fuzz/{fuzz,diff}.sh` — fuzzing and the differential
-  runner vs the jars; findings and status research/24.
+  runner vs the jars; findings and status research/24. Nightly in CI (`fuzz.yml`): `tools/fuzz/nightly.sh
+  trees|ktfmt|ktlint-2.0|ktlint-1.8 <seed> <out>`; reproduce a red run with the seed in its log.
 
 ## Parity gates (all must stay green)
 
 - `cargo test -p ktrs-parser --release` — fixture ratchet `tests/passing.txt` (`UPDATE_PASSING=1` rewrites).
 - `cargo corpus-diff` (run from repo root) — our dump vs the compiler's for every corpus file; also
   prints MB/s and the slowest files. Oracle dumps are built once, in the background:
-  `tools/psi-dump/psi-dump.sh tree corpus target/oracle/corpus`.
+  `tools/psi-dump/psi-dump.sh tree corpus target/oracle/corpus`. ktlint 1.8 mode's grammar: `cargo corpus-diff corpus
+  --kotlin 2.2.21` (oracle: the same with `PSI_KOTLIN=2.2.21` into `target/oracle-2.2.21/corpus`).
 - `cargo test -p ktrs-psi --release` — PSI accessor reports vs the JVM on the fixtures (hashes in
   `crates/ktrs-psi/tests/data`; regeneration commands in `tests/fixtures.rs`). Corpus, in the background:
   `psi-accessors.sh hashes corpus [--script] > target/psi-accessors/corpus[-script].jvm.hashes`, then
@@ -125,7 +127,8 @@ Milestone 1: the parser's tree must be identical to the Kotlin compiler's PSI (`
   `tools/ktlint-oracle/cli-diff.sh [ktlint-binary]` (JVM, testbox, background) — same for `ktlint` vs the ktlint jar;
   unported rules are disabled on both sides; accepted mismatches in `tools/parity/known-diffs/ktlint-cli.tsv`.
 - `.github/workflows/parity.yml` — the gates above that need JVM oracles or the corpus (not the holdout), nightly +
-  `workflow_dispatch`; oracles cached by pin hash; accepted diffs `tools/parity/known-diffs/`. release.yml refuses a
+  `workflow_dispatch`; oracles cached by pin hash; accepted diffs `tools/parity/known-diffs/`
+  (one in ktlint's results needs an open issue: fix it, don't accept it). release.yml refuses a
   tag whose commit has no green run: `gh workflow run parity.yml --ref <ref>` first.
 
 ## Rules

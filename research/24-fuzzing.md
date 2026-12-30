@@ -37,10 +37,17 @@ already differed in pass 1 are dropped as consequences. Files ktrs's ktfmt rejec
 the rest of the tree unformatted.
 
 ktlint runs a second differential in **1.8 mode** (tool `ktlint-1.8`): `ktrs --ktlint-version=1.8` vs the ktlint-1.8.0
-jar (`KTLINT1`, default `tools/ktlint-oracle/lib/ktlint-cli-1.8.0-all.jar` if present, else skipped with a note). The
-2.0 pass shares ktrs's Kotlin-2.4 KDoc lexer with the 2.0 jar, so it is blind to a lexer-mediated 1.8-only divergence
-(issue #9, the KDoc code-span comma); the 1.8 pass is what would surface one. `splice.rs`'s dictionary seeds KDoc
-inline code spans of lone punctuation (`` `,` ``) so the mutator reaches that shape.
+jar (`KTLINT1`, default `tools/ktlint-oracle/lib/ktlint-cli-1.8.0-all.jar` if present, else skipped with a note). 1.8
+mode has its own lexers and grammar, which the 2.0 pass never runs (issues #9, #18). Edits also land on KDoc token
+boundaries, and `splice.rs`'s dictionary has KDoc code spans, fences and trailing spaces, and syntax newer than 2.2.21.
+
+**Nightly** (`.github/workflows/fuzz.yml`, `tools/fuzz/nightly.sh <job> <seed> <out>`): both ktlint passes, ktfmt, and
+`trees`, which compares syntax trees on inputs with errors too (`kgen mutate-any`, then `cargo corpus-diff`) with the
+pinned compiler and 2.2.21. The seed is the run number. `ktfmt` skips inputs that the jar's Kotlin (2.4.10) parses
+differently from our pin (finding 3), and a file that aborts the jar's run is compared alone. v0.6.0 fails the 1.8 pass on issue #18's rows
+(`no-multi-spaces`, `no-trailing-spaces`). Found on the first runs (2026-12-30), fixed: a lambda or block ending in an
+unterminated string had an extra "Expecting '}'" (`ktrs-parser/tests/unterminated_string.rs`); 1.8 mode's `kdoc`
+message and `` `error` `` names (research/26, fixture `X9`).
 
 ## How to run (Linux, nightly + cargo-fuzz; testbox etiquette: `flock ~/bench.lock taskset -c 0-4,6-10`, nohup)
 

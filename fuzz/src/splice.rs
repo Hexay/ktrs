@@ -1,7 +1,8 @@
 //! Structure-aware mutation: edits happen at Kotlin token boundaries (from `ktrs_lexer`), so a mutated seed stays
 //! mostly lexable and often parseable, which byte-level mutation of real Kotlin rarely achieves.
 
-use ktrs_lexer::tokens_of;
+use ktrs_lexer::{tokenize_kdoc, tokens_of};
+use ktrs_syntax::SyntaxKind;
 
 /// Spliced in at token boundaries: tokens and small constructs the formatters and lint rules special-case.
 const FRAGMENTS: &[&str] = &[
@@ -24,6 +25,11 @@ const FRAGMENTS: &[&str] = &[
     // KDoc inline code spans of punctuation: the 2.4 lexer isolates `,` etc. as a lone leaf (issue #9), the
     // 2.2 lexer (ktlint 1.8) keeps it in KDOC_TEXT, so these only diverge in the 1.8 differential pass.
     "/** `,` */\n", "/** sep `,` end */\n", "/** `.` `;` `:` */\n",
+    // White space and fences for inside a KDoc (issue #18).
+    "  \n", " \n * ", "\n * ```\n * ", "```", "```kotlin  \n * a \n * \n * ```  \n",
+    // Syntax newer than Kotlin 2.2.21, which the 1.8.0 jar rejects.
+    "val [a, b] = c\n", "(val a, var b) = c\n", "(val a = x) = c\n", "companion { val a = 1 }\n", "012", "A | B",
+    "error ", "contract ", "context(A) ",
     "/*\n * c\n */\n", "// ktlint-disable\n", "// ktlint-enable\n", "@Suppress(\"ktlint\")\n", "// @formatter:off\n",
     "// @formatter:on\n", "#!/usr/bin/env kotlin\n", "init { }\n", "constructor() : this(1)\n", "by lazy { 1 }",
     "fun interface F { fun f() }\n", "expect ", "actual ", "external ", "tailrec ", "vararg ", "crossinline ",
@@ -53,15 +59,27 @@ impl Rng {
     }
 }
 
-/// Byte offsets of every token boundary, 0 and the length included.
+/// Byte offsets of every token boundary, 0 and the length included; a KDoc counts as its KDoc tokens, so that edits
+/// also land inside it (issue #18: trailing spaces in a code fence).
 pub fn boundaries(text: &str) -> Vec<usize> {
     let mut out = vec![0];
-    let mut at = 0;
-    for token in tokens_of(text) {
-        at += token.len as usize;
+    let mut push = |at: usize| {
         if out.last() != Some(&at) && text.is_char_boundary(at) {
             out.push(at);
         }
+    };
+    let mut at = 0;
+    for token in tokens_of(text) {
+        let start = at;
+        at += token.len as usize;
+        if token.kind == SyntaxKind::DOC_COMMENT {
+            let mut inner = start;
+            for kdoc_token in tokenize_kdoc(&text[start..at]) {
+                inner += kdoc_token.len as usize;
+                push(inner);
+            }
+        }
+        push(at);
     }
     if out.last() != Some(&text.len()) {
         out.push(text.len());

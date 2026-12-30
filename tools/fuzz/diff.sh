@@ -3,7 +3,7 @@
 # inputs that parse without errors (`kgen` from the fuzz/ crate). Two passes per style: pass 1 on the inputs, pass 2
 # on the jar's pass-1 output, so a non-idempotent format only counts where the jar's second pass differs from ours.
 #
-#   tools/fuzz/diff.sh INPUTS OUT [ktfmt|ktlint|all]
+#   tools/fuzz/diff.sh INPUTS OUT [ktfmt|ktlint|ktlint-2.0|ktlint-1.8|all]     ktlint = both versions
 #
 # INPUTS: a flat dir of .kt/.kts files. OUT/report.md is the summary, OUT/mismatches.tsv one row per
 # (tool, style, pass, kind, file), OUT/repro/<file> the inputs involved. Linux.
@@ -39,11 +39,30 @@ run_tool() {
   done
 }
 
-# A file ktrs's ktfmt rejects (parse or formatting error, any style) is compared on its own (tools/fuzz/differs.sh):
-# on a FormattingError the jar's CLI aborts the whole run, leaving the rest of the tree unformatted.
+jar_stderr() { # dir style files...: always exits 0, for use under pipefail
+  local dir=$1 style=$2; shift 2
+  (cd "$dir" && java -jar "$jar" "--$style-style" --dry-run "$@" 2>&1 > /dev/null) || true
+}
+
+# Prints the files of DIR (by halving; the jar doesn't name them) that make the jar's CLI abort in STYLE.
+jar_aborts_on() { # dir style files...
+  local dir=$1 style=$2; shift 2
+  (($#)) || return 0
+  jar_stderr "$dir" "$style" "$@" | grep -a '^Exception in thread' > /dev/null || return 0
+  if (($# == 1)); then echo "$1"; return; fi
+  jar_aborts_on "$dir" "$style" "${@:1:$#/2}"
+  jar_aborts_on "$dir" "$style" "${@:$#/2+1}"
+}
+
+# A file ktrs's ktfmt rejects (parse or formatting error, any style) or the jar aborts on is compared on its own
+# (tools/fuzz/differs.sh): on a FormattingError the jar's CLI ends the whole run, leaving the rest of the tree unformatted.
 quarantine() { # tree pass
-  local q=$out/ktfmt/quarantine-$2-$(basename "$1") f style d
+  local q=$out/ktfmt/quarantine-$2-$(basename "$1") f style d files
   mkdir -p "$q"
+  for style in meta google kotlinlang; do
+    mapfile -t files < <(find "$1" -maxdepth 1 -name '*.kt*' -printf '%f\n' | sort)
+    jar_aborts_on "$1" "$style" "${files[@]}" | while read -r f; do mv "$1/$f" "$q/"; done
+  done
   for style in meta google kotlinlang; do
     (cd "$1" && "$bin/ktfmt" "--$style-style" --dry-run . 2>&1 > /dev/null) | grep -aoE '^\./[^:]+\.kts?:[0-9]+:[0-9]+: error' | cut -d: -f1 || true
   done | sort -u | while read -r f; do mv "$1/${f#./}" "$q/"; done
@@ -77,21 +96,22 @@ if [[ $tools == all || $tools == ktfmt ]]; then
   PREPARE=quarantine run_tool ktfmt-compare.sh ktfmt "$bin/ktfmt" "java -jar $jar" "$out/tree-ktfmt" "${styles[@]}"
   for s in "${styles[@]}"; do collect_ktfmt "$s" 1 "$out/ktfmt/pass1/$s"; collect_ktfmt "$s" 2 "$out/ktfmt/pass2-$s/$s"; done
 fi
-if [[ $tools == all || $tools == ktlint ]]; then
-  styles=(ktlint_official intellij_idea android_studio)
+styles=(ktlint_official intellij_idea android_studio)
+if [[ $tools =~ ^(all|ktlint|ktlint-2.0)$ ]]; then
   PREPARE=: run_tool ktlint-compare.sh ktlint "$bin/ktlint" "${KTLINT2:?set KTLINT2 to the ktlint-2.0.0 release asset}" \
     "$out/tree" "${styles[@]}"
   for s in "${styles[@]}"; do collect_ktlint ktlint "$s" 1 "$out/ktlint/pass1/$s"; collect_ktlint ktlint "$s" 2 "$out/ktlint/pass2-$s/$s"; done
-
-  # 1.8 mode (research/26): ktrs --ktlint-version=1.8 vs the ktlint-1.8.0 jar. The 2.0 pass above shares ktrs's
-  # Kotlin-2.4 KDoc lexer with the 2.0 jar, so it cannot see a lexer-mediated 1.8 divergence (issue #9, the
-  # KDoc code-span comma). Skip with a notice when the 1.8.0 jar isn't available rather than failing the run.
+fi
+if [[ $tools =~ ^(all|ktlint|ktlint-1.8)$ ]]; then
+  # 1.8 mode has its own lexer, grammar and rule branches (research/26), which the 2.0 pass never runs.
   ktlint1=${KTLINT1:-}
   [[ -z $ktlint1 && -f $repo/tools/ktlint-oracle/lib/ktlint-cli-1.8.0-all.jar ]] &&
     ktlint1="java -jar $repo/tools/ktlint-oracle/lib/ktlint-cli-1.8.0-all.jar"
   if [[ -n $ktlint1 ]]; then
     PREPARE=: run_tool ktlint-compare.sh ktlint-1.8 "$bin/ktlint --ktlint-version=1.8" "$ktlint1" "$out/tree" "${styles[@]}"
     for s in "${styles[@]}"; do collect_ktlint ktlint-1.8 "$s" 1 "$out/ktlint-1.8/pass1/$s"; collect_ktlint ktlint-1.8 "$s" 2 "$out/ktlint-1.8/pass2-$s/$s"; done
+  elif [[ $tools == ktlint-1.8 ]]; then
+    echo "no ktlint 1.8.0 jar: set KTLINT1" >&2; exit 2
   else
     echo "note: ktlint 1.8 differential skipped (set KTLINT1 to the ktlint-1.8.0 jar command, or place ktlint-cli-1.8.0-all.jar under tools/ktlint-oracle/lib/)" >&2
   fi

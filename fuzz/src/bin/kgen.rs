@@ -1,6 +1,7 @@
 //! Inputs for tools/fuzz/diff.sh: only files that parse without errors, since both upstream tools reject the rest.
 //!
 //!   kgen mutate SEEDS OUT COUNT [SEED] [MAX_BYTES]   1-4 splice/crossover edits of random seeds (.kt/.kts)
+//!   kgen mutate-any ...                              the same, broken code included (for `cargo corpus-diff`)
 //!   kgen filter IN OUT [MAX_BYTES]                   a libFuzzer corpus dir -> its clean inputs, as OUT/<name>.kt
 //!   kgen reduce FILE CMD...                          token-level delta debugging: shrinks FILE to FILE.min (same
 //!                                                    extension) while `CMD... <candidate>` exits 0 (e.g.
@@ -23,14 +24,19 @@ fn main() {
     let arg = |i: usize| args.get(i).map(String::as_str);
     let num = |i: usize, default: u64| arg(i).and_then(|s| s.parse().ok()).unwrap_or(default);
     match (arg(0), arg(1), arg(2)) {
-        (Some("mutate"), Some(seeds), Some(out)) => {
-            mutate(Path::new(seeds), Path::new(out), num(3, 1000) as usize, num(4, 1), num(5, DEFAULT_MAX_BYTES as u64) as usize)
-        }
+        (Some(mode @ ("mutate" | "mutate-any")), Some(seeds), Some(out)) => mutate(
+            Path::new(seeds),
+            Path::new(out),
+            num(3, 1000) as usize,
+            num(4, 1),
+            num(5, DEFAULT_MAX_BYTES as u64) as usize,
+            mode == "mutate",
+        ),
         (Some("filter"), Some(input), Some(out)) => filter(Path::new(input), Path::new(out), num(3, DEFAULT_MAX_BYTES as u64) as usize),
         (Some("reduce"), Some(file), Some(_)) => reduce(Path::new(file), &args[2..]),
         (Some("dump"), Some(file), _) => dump(Path::new(file)),
         _ => {
-            eprintln!("usage: kgen mutate SEEDS OUT COUNT [SEED] [MAX_BYTES] | filter IN OUT [MAX_BYTES] | reduce FILE CMD... | dump FILE");
+            eprintln!("usage: kgen mutate|mutate-any SEEDS OUT COUNT [SEED] [MAX_BYTES] | filter IN OUT [MAX_BYTES] | reduce FILE CMD... | dump FILE");
             std::process::exit(2);
         }
     }
@@ -76,7 +82,10 @@ fn read_text(path: &Path, max_bytes: usize) -> Option<String> {
     String::from_utf8(bytes).ok()
 }
 
-fn mutate(seeds_dir: &Path, out: &Path, count: usize, seed: u64, max_bytes: usize) {
+fn mutate(seeds_dir: &Path, out: &Path, count: usize, seed: u64, max_bytes: usize, only_clean: bool) {
+    let usable = |text: &str, kind| {
+        if only_clean { ktrs_fuzz::parses_cleanly(text, kind) } else { ktrs_fuzz::fuzz_input(text.as_bytes()).is_some() }
+    };
     let mut paths = Vec::new();
     collect(seeds_dir, &mut paths);
     paths.retain(|p| p.extension().is_some_and(|e| e == "kt" || e == "kts"));
@@ -100,14 +109,14 @@ fn mutate(seeds_dir: &Path, out: &Path, count: usize, seed: u64, max_bytes: usiz
             };
             text = edited.unwrap_or(text);
         }
-        if text == *original || text.len() > max_bytes || !ktrs_fuzz::parses_cleanly(&text, *kind) || !seen.insert(hash(&text)) {
+        if text == *original || text.len() > max_bytes || !usable(&text, *kind) || !seen.insert(hash(&text)) {
             continue;
         }
         let ext = if *kind == FileKind::Script { "kts" } else { "kt" };
         fs::write(out.join(format!("g{written:06}.{ext}")), &text).unwrap();
         written += 1;
     }
-    println!("{} seeds, {attempts} attempts, {written} clean inputs written to {}", seeds.len(), out.display());
+    println!("{} seeds, {attempts} attempts, {written} inputs written to {}", seeds.len(), out.display());
 }
 
 fn filter(input: &Path, out: &Path, max_bytes: usize) {
