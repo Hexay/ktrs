@@ -195,7 +195,7 @@ Check a pull request's Kotlin files, with each finding shown as an annotation on
 ```yaml
 - uses: actions/checkout@v4
   with: { fetch-depth: 0 }         # changed-only needs the history back to the base commit
-- uses: Hexay/ktrs@v0.6.0          # Linux, macOS and Windows
+- uses: Hexay/ktrs@v0.6.1          # Linux, macOS and Windows
   with:
     check: fmt lint                # ktrs fmt --check and ktrs lint (or just one of them)
     changed-only: true             # only the files the pull request changes
@@ -211,7 +211,7 @@ No Rust needed: on first run, the hook downloads the release binaries for its `r
 
 ```yaml
 - repo: https://github.com/Hexay/ktrs
-  rev: v0.6.0
+  rev: v0.6.1
   hooks:
     - id: ktrs-fmt          # also: ktrs-fmt-check, ktfmt (with ktfmt's flags in `args`)
       args: [--style, kotlinlang]
