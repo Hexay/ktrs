@@ -18,6 +18,7 @@ permissions:
 
 env:
   CARGO_TERM_COLOR: never
+  MAVEN_CENTRAL: https://maven-central.storage-download.googleapis.com/maven2
   KTLINT_18_JAR: tools/ktlint-oracle/lib/ktlint-cli-1.8.0-all.jar
   KTLINT_18_URL: https://repo1.maven.org/maven2/com/pinterest/ktlint/ktlint-cli/1.8.0/ktlint-cli-1.8.0-all.jar
 

@@ -21,6 +21,7 @@ concurrency:
 
 env:
   CARGO_TERM_COLOR: never
+  MAVEN_CENTRAL: https://maven-central.storage-download.googleapis.com/maven2
   # The gates gain nothing from fat LTO but link time; `panic = "unwind"` (fmt-diff relies on it) is kept.
   CARGO_PROFILE_RELEASE_LTO: "false"
   CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "16"

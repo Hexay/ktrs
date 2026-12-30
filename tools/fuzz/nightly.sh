@@ -11,6 +11,7 @@
 set -euo pipefail
 (($# == 3)) || { sed -n 2,10p "$0"; exit 2; }
 job=$1 seed=$2 out=$3
+echo "job $job, seed $seed"
 repo="$(cd "$(dirname "$0")/../.." && pwd)"
 mkdir -p "$out"; out=$(cd "$out" && pwd)
 kgen=$repo/fuzz/target/release/kgen

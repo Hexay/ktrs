@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Build-on-demand wrapper for the reference PSI dumper. Usage: tools/psi-dump/psi-dump.sh one|tree|kinds ...
 # Env: PSI_KOTLIN=2.2.21 dumps with ktlint 1.8.0's compiler instead of the pin (for `cargo corpus-diff --kotlin 2.2.21`).
+# MAVEN_CENTRAL = a mirror to download from (CI: Central answers GitHub runners with 429).
 set -euo pipefail
 PINNED_VERSION=2.5.0
 KOTLIN_VERSION=${PSI_KOTLIN:-$PINNED_VERSION}
@@ -9,7 +10,7 @@ here="$(cd "$(dirname "$0")" && pwd)"
 lib="$here/lib"
 classes="$here/build"
 if [[ $KOTLIN_VERSION != "$PINNED_VERSION" ]]; then lib+="/$KOTLIN_VERSION"; classes+="/$KOTLIN_VERSION"; fi
-maven=https://repo1.maven.org/maven2
+maven=${MAVEN_CENTRAL:-https://repo1.maven.org/maven2}
 
 fetch() {
   local path=$1 jar="$lib/$(basename "$1").jar"
