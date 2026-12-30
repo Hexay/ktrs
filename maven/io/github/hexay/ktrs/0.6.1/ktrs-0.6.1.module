@@ -1,0 +1,80 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "io.github.hexay",
+    "module": "ktrs",
+    "version": "0.6.1",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "9.8.0"
+    }
+  },
+  "variants": [
+    {
+      "name": "apiElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.version": 11,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-api"
+      },
+      "files": [
+        {
+          "name": "ktrs-0.6.1.jar",
+          "url": "ktrs-0.6.1.jar",
+          "size": 16617610,
+          "sha512": "f82bd970f56b9c6663cdc6f6e4eb70dadba13f2c73343f64423d32629caea4f866303bde7e789411298453b75f6262ac27db76069f2bd9dc31ec453acab61bf5",
+          "sha256": "bb8e1669b87acaed20717e93922abae6889bee0909035332511d13ca739291e8",
+          "sha1": "6f46ccc6e591a7f6a02621a555b56487dbb9e622",
+          "md5": "f19aeb1404798fdf7d2ecec7e4a9d685"
+        }
+      ]
+    },
+    {
+      "name": "runtimeElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.version": 11,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "ktrs-0.6.1.jar",
+          "url": "ktrs-0.6.1.jar",
+          "size": 16617610,
+          "sha512": "f82bd970f56b9c6663cdc6f6e4eb70dadba13f2c73343f64423d32629caea4f866303bde7e789411298453b75f6262ac27db76069f2bd9dc31ec453acab61bf5",
+          "sha256": "bb8e1669b87acaed20717e93922abae6889bee0909035332511d13ca739291e8",
+          "sha1": "6f46ccc6e591a7f6a02621a555b56487dbb9e622",
+          "md5": "f19aeb1404798fdf7d2ecec7e4a9d685"
+        }
+      ]
+    },
+    {
+      "name": "sourcesElements",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "ktrs-0.6.1-sources.jar",
+          "url": "ktrs-0.6.1-sources.jar",
+          "size": 20210,
+          "sha512": "fbf54f1a915068bf426063ce321a2a9c7e3ee6e24cb3226985d4c7b8a05aa929160101c1bd6b822a525c1eca35d757f1b4bd7fcd89c216761aba4e03e60c1209",
+          "sha256": "1f54e5730aae619e5122fb5053621b299e2d87fcb132f51592e244e39bce608f",
+          "sha1": "a95075089cfaa0393c359b3471d43bdf41ae9975",
+          "md5": "83d3c038e23b61053f688c35500a422b"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,128 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "io.github.hexay",
+    "module": "ktrs-ktlint-maven-plugin",
+    "version": "0.6.1",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "9.8.0"
+    }
+  },
+  "variants": [
+    {
+      "name": "apiElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.version": 11,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-api"
+      },
+      "files": [
+        {
+          "name": "ktrs-ktlint-maven-plugin-0.6.1.jar",
+          "url": "ktrs-ktlint-maven-plugin-0.6.1.jar",
+          "size": 67342,
+          "sha512": "18150ef9c443bf9587636d5961bb33d28d06607e9f117b075b33d17507001283db27acd6dd7772a33368e3c799f76e2d41da4eaf7a6b03f2c420d5c9241a81a0",
+          "sha256": "90b3dd23e6866b0423a943802e603708179ac35fbf8864ade0569ba2cf4eed34",
+          "sha1": "e3a9764a47bef5d85d8446eeffe8c3c2adf55a24",
+          "md5": "82a2742dc20736de9d87ad8d9d2a2f94"
+        }
+      ]
+    },
+    {
+      "name": "runtimeElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.version": 11,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime"
+      },
+      "dependencies": [
+        {
+          "group": "io.github.hexay",
+          "module": "ktrs",
+          "version": {
+            "requires": "0.6.1"
+          }
+        },
+        {
+          "group": "org.apache.maven.shared",
+          "module": "maven-shared-utils",
+          "version": {
+            "requires": "3.4.2"
+          }
+        },
+        {
+          "group": "org.apache.maven.reporting",
+          "module": "maven-reporting-impl",
+          "version": {
+            "requires": "3.1.0"
+          },
+          "excludes": [
+            {
+              "group": "org.codehaus.plexus",
+              "module": "plexus-container-default"
+            },
+            {
+              "group": "com.google.collections",
+              "module": "google-collections"
+            },
+            {
+              "group": "dom4j",
+              "module": "dom4j"
+            },
+            {
+              "group": "org.apache.struts",
+              "module": "*"
+            }
+          ]
+        },
+        {
+          "group": "org.dom4j",
+          "module": "dom4j",
+          "version": {
+            "requires": "2.1.5"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "ktrs-ktlint-maven-plugin-0.6.1.jar",
+          "url": "ktrs-ktlint-maven-plugin-0.6.1.jar",
+          "size": 67342,
+          "sha512": "18150ef9c443bf9587636d5961bb33d28d06607e9f117b075b33d17507001283db27acd6dd7772a33368e3c799f76e2d41da4eaf7a6b03f2c420d5c9241a81a0",
+          "sha256": "90b3dd23e6866b0423a943802e603708179ac35fbf8864ade0569ba2cf4eed34",
+          "sha1": "e3a9764a47bef5d85d8446eeffe8c3c2adf55a24",
+          "md5": "82a2742dc20736de9d87ad8d9d2a2f94"
+        }
+      ]
+    },
+    {
+      "name": "sourcesElements",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "ktrs-ktlint-maven-plugin-0.6.1-sources.jar",
+          "url": "ktrs-ktlint-maven-plugin-0.6.1-sources.jar",
+          "size": 31021,
+          "sha512": "fd04dd8e4a63d6ad17afab42fe04aa203089f228aed18bc5f36543be9bdac9bbebafd116ca8638f1e7f5f108cd6af19f1409bacce704d2543c28a923a89ef0d0",
+          "sha256": "04aec323cf74500b58880fb9c0d7f1dc2430a3427e50a9da903400090f86f084",
+          "sha1": "aa14eae7fe70d33ac86f708366d5a50fe35e2360",
+          "md5": "e4ee73a930a450e55ea59b4c5634e608"
+        }
+      ]
+    }
+  ]
+}
