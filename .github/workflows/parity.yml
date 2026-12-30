@@ -1,6 +1,7 @@
 # Nightly parity gates (CLAUDE.md "Parity gates"): ktrs vs the pinned JVM tools on the corpus (tools/corpus/REVISIONS),
 # the `ktfmt`/`ktlint` CLI drop-ins and the build-tool plugins. Each gate exits non-zero on a regression; accepted
-# differences are the reviewed lists in tools/parity/known-diffs/. JVM oracle outputs are cached under a hash of what
+# differences are the reviewed lists in tools/parity/known-diffs/, where one in ktlint's results needs an open issue
+# (check-known.sh). Mutated inputs: fuzz.yml. JVM oracle outputs are cached under a hash of what
 # determines them and rebuilt only on a miss. release.yml refuses a tag whose commit has no successful run here:
 # `gh workflow run parity.yml --ref <branch or tag>`. The held-out corpus (tools/holdout/run.sh) stays manual.
 name: parity
@@ -12,6 +13,7 @@ on:
 
 permissions:
   contents: read
+  issues: read
 
 concurrency:
   group: parity-${{ github.ref }}
@@ -54,7 +56,7 @@ jobs:
           tools/sync-ktlint.sh; tools/sync-ktfmt.sh; tools/sync-compose-rules.sh
           curl -sfL --create-dirs -o "$KTLINT_18_JAR" "$KTLINT_18_URL"
 
-  # Parser: `cargo corpus-diff`; ktrs-psi: the accessor reports, corpus files as .kt and as scripts.
+  # Parser: `cargo corpus-diff`, as the pin and as 2.2.21 (ktlint 1.8 mode's grammar); ktrs-psi: the accessor reports, corpus files as .kt and as scripts.
   psi:
     needs: corpus
     runs-on: ubuntu-24.04
@@ -73,12 +75,19 @@ jobs:
             mkdir -p target/psi-accessors
             tools/psi-accessors/psi-accessors.sh hashes corpus > target/psi-accessors/corpus.jvm.hashes
             tools/psi-accessors/psi-accessors.sh hashes corpus --script > target/psi-accessors/corpus-script.jvm.hashes
+      - uses: ./.github/actions/oracle-cache
+        with:
+          key: psi-2.2.21-${{ hashFiles('tools/corpus/REVISIONS', 'tools/psi-dump/psi-dump.sh', 'tools/psi-dump/src/**') }}
+          path: target/oracle-2.2.21/corpus
+          build: PSI_KOTLIN=2.2.21 tools/psi-dump/psi-dump.sh tree corpus target/oracle-2.2.21/corpus
       - id: build
         run: |
           cargo build --locked --release -p xtask
           cargo build --locked --release -p ktrs-psi --example psi_accessors
       - if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: tools/parity/gate.sh corpus-diff target/corpus-diff.txt cargo corpus-diff
+      - if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: tools/parity/gate.sh corpus-diff-2.2.21 target/corpus-diff.txt cargo corpus-diff corpus --kotlin 2.2.21
       - if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: |
           tools/parity/gate.sh psi-accessors '' cargo run --locked --release -q -p ktrs-psi --example psi_accessors -- \
@@ -185,7 +194,8 @@ jobs:
       - if: steps.oracle.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
         with: { path: "${{ runner.temp }}/a-cache", key: "${{ steps.oracle.outputs.cache-primary-key }}" }
-      - run: |
+      - env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
           tools/parity/gate.sh ktlint-1.8-${{ matrix.style }} '' \
             tools/parity/check-known.sh tools/parity/known-diffs/ktlint-1.8.tsv target/parity/ktlint-1.8-out
       - if: failure()
@@ -217,7 +227,8 @@ jobs:
         with:
           path: ${{ runner.temp }}/a-cache
           key: compose-${{ matrix.version }}-${{ matrix.mode }}-${{ hashFiles('tools/corpus/REVISIONS', 'tools/parity/ktlint-compare.sh', 'tools/compose-rules/parity.sh', 'tools/sync-ktlint.sh', 'tools/sync-compose-rules.sh') }}-${{ env.KTLINT_18_URL }}
-      - run: |
+      - env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
           k20=$PWD/tools/ktlint-oracle/lib/ktlint-cli-$(sed -n 's/^KTLINT_TAG=//p' tools/sync-ktlint.sh)-all.jar
           A_CACHE=$RUNNER_TEMP/a-cache tools/parity/gate.sh "compose-rules-$VERSIONS-$MODES" '' tools/compose-rules/parity.sh \
             "java -Xmx2g -jar $PWD/$KTLINT_18_JAR" "java -Xmx2g -jar $k20" "$PWD/target/release/ktlint" target/parity/compose-out \

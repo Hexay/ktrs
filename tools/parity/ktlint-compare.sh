@@ -41,8 +41,12 @@ run_a() { # cwd prefix args...
   [[ $cwd == "$TREE" ]] || diff -rq "$TREE" "$cwd" | awk '/^Files /{print $4}' | sed "s|^$cwd/||" | tar -cf "$c.tar" -C "$cwd" -T -
 }
 # A multi-line detail (compose-rules' "…\nSee https://…") continues on the next lines: joined with a literal \n.
+# An "Internal Error" detail's Java stack frames and the JVM's NullPointerException text, which ktrs can't have, are
+# left out; its causes stay.
 rows() {
   awk 'BEGIN { bs = sprintf("%c", 92) }
+       /^\t(at |\.\.\. [0-9]+ more)/ { next }
+       { sub(/^Caused by: java\.lang\.NullPointerException: .*/, "Caused by: java.lang.NullPointerException") }
        /^[^ ]+:[0-9]+:[0-9]+: / { if (r != "") print r; r = $0; next }
        r != "" && $0 != "" && !/^[0-9][0-9]:[0-9][0-9]:[0-9][0-9]\.[0-9]+ / { r = r bs "n" $0; next }
        { if (r != "") print r; r = "" }
